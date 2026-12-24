@@ -1,0 +1,63 @@
+---
+/** Terms and Conditions: plain terms for using this website. The written contract for a job is separate. */
+import Layout from "@/layouts/Layout.astro";
+import LegalDocument from "@/components/legal/LegalDocument.astro";
+import { business } from "@/data/business";
+
+const sections = [
+  {
+    heading: "Using this website",
+    body: `By using this website you agree to these terms. If you do not agree with them, please do not use the site. You can always call us instead at ${business.phone}.`,
+  },
+  {
+    heading: "Quotes",
+    body: "Sending the quote quiz or the call back form is a request, not a contract. A price is only firm once we have seen your home and given you a written quote. The visit and the quote are free, and you do not have to buy.",
+  },
+  {
+    heading: "Your project",
+    body: "If you hire us, the work, the price, the payment and the schedule are set out in the written agreement we both sign. If that agreement and this website ever differ, the signed agreement counts.",
+  },
+  {
+    heading: "Warranty",
+    body: "This website gives a short summary of our warranties. The printed warranty you get from us has the full terms, including what is covered, what is not and who it covers.",
+  },
+  {
+    heading: "Text messages",
+    body: [
+      `Text messages are optional. If you tick the box in our quote quiz, you agree to get texts from ${business.name} about your quote and your job. Agreeing is not a condition of buying anything.`,
+      "Message frequency varies. Message and data rates may apply. Reply STOP at any time to opt out, or HELP for help. Phone companies are not responsible for late or missed messages.",
+      "We never sell or share mobile numbers or text message consent with anyone for their marketing. Our Privacy Policy explains how we handle your information.",
+    ],
+  },
+  {
+    heading: "Photos, words and reviews",
+    body: "The photos, logo and words on this site belong to us or are used with permission, so please do not copy them for your own business. Reviews are the opinions of the customers who wrote them.",
+  },
+  {
+    heading: "Links to other sites",
+    body: "Some links lead to other websites, such as Google. We do not run those sites and are not responsible for what is on them.",
+  },
+  {
+    heading: "Accuracy and liability",
+    body: "We work to keep this site correct and up to date, but we cannot promise that it is free of mistakes or always available. To the extent the law allows, we are not liable for losses that come from using the website itself. This does not limit any right you have under a signed agreement, a warranty or the law.",
+  },
+  {
+    heading: "Governing law",
+    body: "These terms follow the laws of the State of Tennessee.",
+  },
+  {
+    heading: "Changes and contact",
+    body: `We may update these terms, and the date at the top shows when they last changed. If you have a question, call ${business.name} at ${business.phone} or write to us at ${business.address.full}.`,
+  },
+];
+---
+
+<Layout seo={{ title: "Terms and Conditions", description: `The terms for using the ${business.name} website.`, noindex: true }}>
+  <LegalDocument
+    title="Terms and Conditions"
+    href="/terms-and-conditions"
+    lastUpdated="December 24, 2026"
+    intro={`These terms cover the use of the ${business.name} website. We kept them short and plain.`}
+    sections={sections}
+  />
+</Layout>

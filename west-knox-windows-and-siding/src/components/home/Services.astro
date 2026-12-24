@@ -1,0 +1,71 @@
+---
+/** Services — a tall dark card for windows with every style, then a photo card for each other service. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business, windowStyles } from "@/data/business";
+import { serviceIconPath } from "@/lib/icons";
+import { stagger } from "@/lib/reveal";
+
+const [windows, ...rest] = business.services;
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": business.services.map((service) => ({
+    "@type": "Service",
+    name: `${service.name} in Knoxville, TN`,
+    serviceType: service.name,
+    description: service.blurb,
+    provider: { "@id": new URL("/#business", siteUrl).href },
+    areaServed: business.towns.map((town) => ({ "@type": "City", name: `${town.name}, TN` })),
+  })),
+};
+---
+
+<section id="services" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+      <SectionIntro label="What we do" class="max-w-2xl">All our <em>window and siding</em> services.</SectionIntro>
+      <p class="max-w-sm text-lg text-muted-foreground">One company for the whole outside of your home. Tap a card to start a free quote.</p>
+    </div>
+
+    <ul role="list" class="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-14 lg:grid-cols-4">
+      {windows && (
+        <li id={`service-${windows.slug}`} class="scroll-mt-28 sm:col-span-2 lg:col-span-1 lg:row-span-2" {...stagger(0)}>
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl bg-foreground text-background">
+            <img src={windows.photo.src} alt={windows.photo.alt} width={windows.photo.width} height={windows.photo.height} loading="lazy" class="aspect-[16/10] w-full object-cover sm:max-lg:aspect-[21/9]" />
+            <div class="flex flex-1 flex-col p-6">
+              <div class="flex items-center gap-3">
+                <span class="glass grid size-11 shrink-0 place-items-center rounded-xl text-ring"><Icon path={serviceIconPath(windows.icon)} class="size-5" /></span>
+                <h3 class="text-xl font-bold tracking-tight">{windows.name}</h3>
+              </div>
+              <p class="mt-4 text-background/85">{windows.blurb}</p>
+              <ul role="list" class="my-5 grid flex-1 content-between gap-x-5 gap-y-2.5 border-t border-background/15 pt-5 max-lg:grid-cols-2">
+                {windowStyles.map((style) => (
+                  <li class="leading-snug"><span class="font-semibold">{style.name}</span><span class="block text-sm text-background/75">{style.note}</span></li>
+                ))}
+              </ul>
+              <Button variant="light" quiz={{ from: `Service card, ${windows.name}`, service: windows.quiz }} aria-label="Get a free quote for replacement windows" class="w-full">Get a free quote</Button>
+            </div>
+          </article>
+        </li>
+      )}
+      {rest.map((service, i) => (
+        <li id={`service-${service.slug}`} class="scroll-mt-28" {...stagger(i + 1, { step: 70 })}>
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-md shadow-foreground/5 ring-1 ring-border max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+            <img src={service.photo.src} alt={service.photo.alt} width={service.photo.width} height={service.photo.height} loading="lazy" class="size-full object-cover sm:aspect-[16/10] sm:h-auto" />
+            <div class="flex flex-1 flex-col p-4 sm:p-5">
+              <div class="flex items-center gap-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary max-sm:hidden"><Icon path={serviceIconPath(service.icon)} class="size-5" /></span>
+                <h3 class="text-lg font-bold leading-tight tracking-tight">{service.name}</h3>
+              </div>
+              <p class="mt-1.5 flex-1 text-[0.9375rem] leading-snug text-muted-foreground sm:mt-3 sm:leading-relaxed">{service.blurb}</p>
+              <Button variant="outline" size="sm" quiz={{ from: `Service card, ${service.name}`, service: service.quiz }} aria-label={`Get a free quote for ${service.name.toLowerCase()}`} class="mt-3 w-full sm:mt-5">Get a free quote</Button>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

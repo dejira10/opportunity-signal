@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "../theme/theme.css";
+
+/* A short laptop window (1366x650, 1440x790, 1536x730): the hero and the quiz
+   tighten so every step fits between the header and the bottom of the window.
+   `tiny` is the second tier, for windows under about 680px tall. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 55rem));
+@custom-variant tiny (@media (min-width: 64rem) and (max-height: 42.5rem));
+
+/* A dark glass card on a navy band. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-card) 6%, var(--color-foreground));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-card) 13%, transparent);
+}
+/* A faint wall of tiles behind the warranty band. */
+@utility tiles {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-card) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-card) 5%, transparent) 1px, transparent 1px);
+  background-size: 72px 48px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+  /* Nothing may make the page wider than the screen. Scroll-reveal elements
+     start 48px off to the side before they animate in, and some decorative
+     pieces (big numerals, overlapping photos) hang past the edge on purpose;
+     unclipped, a phone zooms the whole page out and scrolls sideways (and a
+     link to a section, /contact#quote, lands in the wrong place). `clip` on
+     both the root and body: on the root alone it is handed to the viewport and
+     mobile Chrome still lays the page out wider. `clip`, unlike `hidden`, makes
+     no scroll container, so sticky elements keep working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  /* Keep what the browser scrolls to clear of the fixed pieces: a link or field
+     focused with Tab (or Shift+Tab), and a jump to #main-content or #reviews.
+     Top: the floating header bar.
+     Bottom: the cookie card while it is open (its script sets
+     --cookie-notice-space) and, below lg, the floating call bar. Without it,
+     Tab scrolls a focused link to the very edge of the screen, under them
+     (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: 6.5rem;
+    scroll-padding-bottom: var(--cookie-notice-space, 0px);
+  }
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: max(var(--cookie-notice-space, 0px), calc(6rem + env(safe-area-inset-bottom, 0px)));
+    }
+  }
+  /* At the end of the page there is nowhere left to scroll, so while the
+     cookie card is open the footer grows by its height: the last links can
+     still come up above it. */
+  [data-site-footer] {
+    padding-bottom: var(--cookie-notice-space, 0px);
+  }
+  /* Display type on headings by default, so markup names a font only when a
+     non-heading element wants it (`font-heading`). */
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SCROLL-REVEAL ANIMATION SYSTEM
+   Add `data-reveal` to any element and it animates in when scrolled into
+   view (`src/scripts/scroll-reveal.ts` toggles `data-reveal-visible`). Write
+   the attributes with `reveal()` / `stagger()` from `src/lib/reveal.ts`:
+     data-reveal-from="left"|"right"|"up"|"down"   (default: up)
+     style="--reveal-delay: 150ms"                 (any delay; default 0)
+     style="--reveal-duration: 900ms"              (default 700ms)
+───────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition-property: opacity, transform;
+    transition-duration: var(--reveal-duration, 700ms);
+    transition-delay: var(--reveal-delay, 0ms);
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    /* If the observer never fires (a script error, a slow connection), this
+       shows the element anyway after 1.2s, so a page is never left blank. The
+       observer's data-reveal-visible rules still win when it does fire. */
+    animation: reveal-fallback 0s ease 1.2s forwards;
+  }
+  @keyframes reveal-fallback {
+    to {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+  }
+  [data-reveal][data-reveal-from="left"]  { transform: translateX(-48px); }
+  [data-reveal][data-reveal-from="right"] { transform: translateX(48px); }
+  [data-reveal][data-reveal-from="up"]    { transform: translateY(28px); }
+  [data-reveal][data-reveal-from="down"]  { transform: translateY(-28px); }
+
+  /* The element a link points at (/#faq, the skip link's #main-content)
+     and anything wrapping it show in place from the start: a reveal would move
+     it after the browser had scrolled to it, and leave it under the nav. */
+  [data-reveal]:is(:target, :has(:target)) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+    animation: none;
+  }
+
+  [data-reveal][data-reveal-visible] {
+    opacity: 1 !important;
+    transform: translate(0, 0) !important;
+  }
+
+
+}
+
+/* Reduced motion: no animation, everything visible at once. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* One focus indicator for everything that takes focus, in two tones: a dark
+   blue ring with a light blue ring around it. The dark one reads on the light
+   bands and the light one on the navy bands, so focus shows at 3:1 or more
+   against whatever is behind it (WCAG 1.4.11, 2.4.7). Outside any layer on
+   purpose: it must win over the utilities' own shadows and outlines. A heading
+   that only takes focus from a script (tabindex="-1") keeps no ring. */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

@@ -1,0 +1,53 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   THEME
+   The theme owns exactly two things, the colors and the two fonts. Everything
+   else (type scale, spacing, radius, shadow, breakpoints) is Tailwind's own.
+
+   The look (Clean Pro): a near white page, deep navy bands taken from the
+   company's own blue, that blue for links and key phrases, a pale blue tint
+   for the quiet band, and the yellow from their current site kept for calls.
+───────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+
+  /* ── Colors ─────────────────────────────────────────────────────────────────
+     A CLOSED palette: only these tokens compile. Soft variants are opacity or
+     a mix (src/styles/global.css), never a new token.
+
+     Contrast (WCAG 2.2 AA), measured:
+       primary-foreground on primary       7.0:1
+       primary on background / card        6.7:1 / 7.0:1
+       accent-foreground on accent        10:1 or more
+       muted-foreground on background      6:1 or more
+       background on foreground           15:1
+       ring on foreground (navy bands)     7:1                                 */
+  --color-*: initial;
+
+  --color-background:         #fafaf7;  /* the page; also the text on the dark bands */
+  --color-foreground:         #0d2236;  /* deep navy: text on the page; also the dark bands */
+
+  --color-card:               #ffffff;  /* cards, panels, inputs */
+  --color-card-foreground:    #0d2236;
+
+  --color-muted:              #e6eef6;  /* pale blue tint: the How it works band, quiet fills */
+  --color-muted-foreground:   #4d5d6c;  /* captions, helper text, secondary copy */
+
+  --color-primary:            #2d5c88;  /* the blue from westknoxwindowsandsiding.com */
+  --color-primary-foreground: #ffffff;
+
+  --color-accent:             #f0c136;  /* the yellow from their call buttons: calls and one accent card only */
+  --color-accent-foreground:  #0d2236;
+
+  --color-border:             #dce3ea;  /* dividers, hairlines */
+  --color-ring:               #7bb0e7;  /* the light blue from their site: key words on the navy bands, and the outer focus ring */
+
+  /* ── Fonts ──────────────────────────────────────────────────────────────────
+     heading: Plus Jakarta Sans, bold and tight. body: Inter.
+     Families and weights come from src/theme/font-manifest.json.              */
+  --font-*: initial;
+
+  --font-heading: var(--font-provider-heading);
+  --font-body:    var(--font-provider-body);
+  --font-sans:    var(--font-body);
+
+}

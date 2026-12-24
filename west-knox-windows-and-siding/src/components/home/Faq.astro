@@ -1,0 +1,52 @@
+---
+/** Faq — what people ask Google about windows and siding here, answered straight. Carries the FAQPage schema. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business, faqs, photos } from "@/data/business";
+import { phoneHref } from "@/lib/contact";
+import { reveal } from "@/lib/reveal";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } })),
+};
+---
+
+<section id="faq" class="py-20 sm:py-28">
+  <div class="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]">
+    <div class="self-start lg:sticky lg:top-28">
+      <SectionIntro label="Questions" size="small">Straight answers about <em>windows and siding.</em></SectionIntro>
+      <div class="mt-7 overflow-hidden rounded-2xl bg-card shadow-md shadow-foreground/5 ring-1 ring-border max-lg:hidden" {...reveal()}>
+        <img src={photos.redDoor.src} alt={photos.redDoor.alt} width="1104" height="684" loading="lazy" class="aspect-[16/9] w-full object-cover" />
+        <div class="p-6">
+          <p class="font-heading text-xl font-bold tracking-tight">Still have a question?</p>
+          <p class="mt-1 text-muted-foreground">Call and ask for John. He knows every job we do.</p>
+          <Button href={phoneHref} variant="call" icon="phone" class="mt-5 w-full">Call {business.phone}</Button>
+        </div>
+      </div>
+    </div>
+    <div class="divide-y divide-border border-y border-border" {...reveal()}>
+      {faqs.map((faq, i) => (
+        <details class="group" name="faq" open={i === 0}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 rounded-lg py-5 sm:py-6">
+            <h3 class="text-lg font-bold leading-snug tracking-tight sm:text-xl">{faq.q}</h3>
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-primary transition-transform group-open:rotate-45"><Icon name="plus" class="size-5" stroke={2} /></span>
+          </summary>
+          <p class="max-w-2xl pb-6 text-lg leading-relaxed text-muted-foreground">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+    <div class="rounded-2xl bg-card p-6 shadow-md shadow-foreground/5 ring-1 ring-border lg:hidden">
+      <p class="font-heading text-xl font-bold tracking-tight">Still have a question?</p>
+      <p class="mt-1 text-muted-foreground">Call and ask for John. He knows every job we do.</p>
+      <Button href={phoneHref} variant="call" icon="phone" class="mt-5 w-full">Call {business.phone}</Button>
+    </div>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<style>
+  summary::-webkit-details-marker { display: none; }
+</style>

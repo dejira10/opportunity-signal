@@ -1,0 +1,218 @@
+---
+/**
+ * Quiz — the free quote quiz: five taps, then name, phone and email.
+ *
+ * Rendered twice, in the hero (`where="hero"`) and in the pop up
+ * (QuizDialog). `src/scripts/quiz.ts` runs both, posts with the site's
+ * generated client (`quizLead`) and shows the thank you in every copy once
+ * one is sent. The option texts must match the quizLead submission exactly.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import { business } from "@/data/business";
+import { SERVICE_ICON_PATHS } from "@/lib/icons";
+import { phoneHref } from "@/lib/contact";
+
+interface Props {
+  where: "hero" | "popup";
+}
+const { where } = Astro.props;
+const id = (name: string) => `quiz-${where}-${name}`;
+
+const serviceIcon: Record<string, string> = Object.fromEntries(business.services.map((s) => [s.quiz, s.icon]));
+
+const steps = [
+  {
+    key: "service",
+    question: "What do you need done?",
+    options: [...business.services.map((s) => s.quiz as string), "More than one project"],
+    grid: "grid-cols-2",
+  },
+  {
+    key: "problem",
+    question: "What is going on with it now?",
+    options: ["Old and worn out", "Drafts or high bills", "Rot, leaks or damage", "Ready for a new look", "Adding something new", "Something else"],
+    grid: "grid-cols-1 min-[26rem]:grid-cols-2",
+  },
+  {
+    key: "size",
+    question: "How big is the job?",
+    options: ["Just one or two spots", "One side or one floor", "The whole house", "Not sure yet"],
+    grid: "grid-cols-1",
+  },
+  {
+    key: "timing",
+    question: "When would you like it done?",
+    options: ["As soon as I can", "In the next month or two", "A few months from now", "Just getting prices"],
+    grid: "grid-cols-1",
+  },
+  {
+    key: "area",
+    question: "Where is your home?",
+    options: [...business.towns.map((t) => t.name), "Somewhere nearby"],
+    grid: "grid-cols-2 sm:grid-cols-3",
+  },
+];
+
+const input =
+  "block h-12 w-full rounded-xl border border-foreground/45 bg-card px-3.5 text-base text-foreground short:h-11 aria-invalid:border-foreground aria-invalid:border-2";
+---
+
+<div
+  data-quiz={where}
+  class:list={[
+    "quiz relative flex flex-col rounded-2xl bg-card text-card-foreground shadow-2xl shadow-foreground/40",
+    // Never shorter than the first question, so the card in the hero does not shrink on the short ones.
+    where === "hero" && "lg:min-h-[26.9rem] short:min-h-[25.1rem] tiny:min-h-[22.1rem]",
+  ]}
+>
+  <div data-quiz-head class="flex items-center gap-3 px-5 pt-5 sm:px-7 sm:pt-6 short:pt-4">
+    <div class="min-w-0 flex-1">
+      <p class="font-heading text-base font-bold tiny:hidden">Your free quote</p>
+      <p class="text-sm text-muted-foreground" data-quiz-count>Step 1 of 6</p>
+    </div>
+    <button type="button" data-quiz-back hidden class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-muted">
+      <Icon name="arrowLeft" class="size-4" stroke={2} />Back
+    </button>
+    {where === "popup" && (
+      <button type="button" data-quiz-close aria-label="Close" class="inline-flex size-11 items-center justify-center rounded-full bg-muted text-foreground hover:bg-border">
+        <Icon name="close" class="size-5" stroke={2} />
+      </button>
+    )}
+  </div>
+  <div class="px-5 pt-3 sm:px-7 short:pt-2" data-quiz-bar-wrap>
+    <div role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" data-quiz-bar class="h-1.5 overflow-hidden rounded-full bg-muted">
+      <div data-quiz-fill class="quiz-fill h-full w-full origin-left rounded-full bg-primary" style="transform:scaleX(0.08)"></div>
+    </div>
+  </div>
+
+  <div data-quiz-stage class="flex-1 px-5 pb-6 pt-5 sm:px-7 sm:pb-7 short:pb-5 short:pt-4 tiny:pb-4 tiny:pt-3">
+    {steps.map((step, index) => (
+      <fieldset data-quiz-step={step.key} hidden={index > 0} class="min-w-0">
+        <legend class="contents">
+          <span tabindex="-1" data-quiz-question class="block font-heading text-xl font-bold tracking-tight outline-none sm:text-2xl tiny:text-xl">{step.question}</span>
+        </legend>
+        <div class:list={["mt-4 grid gap-2 short:mt-3", step.grid, step.key === "area" && "tiny:gap-1.5"]}>
+          {step.options.map((option) => (
+            <button
+              type="button"
+              data-quiz-answer={option}
+              aria-pressed="false"
+              class:list={[
+                "quiz-answer group flex w-full items-center gap-2.5 rounded-xl border border-border bg-card text-left font-medium leading-tight transition-colors hover:border-primary aria-pressed:border-primary aria-pressed:bg-muted",
+                step.key === "area" ? "min-h-11 px-3 py-2 text-sm" : step.key === "service" ? "min-h-14 px-2.5 py-2 text-sm max-sm:gap-2 sm:px-4 sm:text-[0.9375rem] tiny:min-h-13" : "min-h-14 px-4 py-2 text-base",
+              ]}
+            >
+              {step.key === "service" && (
+                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-primary sm:size-8 group-aria-pressed:bg-primary group-aria-pressed:text-primary-foreground max-[23rem]:hidden">
+                  <Icon path={SERVICE_ICON_PATHS[serviceIcon[option] ?? "more"]} class="size-[1.125rem]" />
+                </span>
+              )}
+              <span class="min-w-0 flex-1">{option}</span>
+              {step.key !== "service" && step.key !== "area" && (
+                <Icon name="chevronRight" class="size-4 text-primary" stroke={2} />
+              )}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+
+    <form data-quiz-step="contact" hidden novalidate aria-labelledby={id("contact-title")}>
+      <h2 id={id("contact-title")} tabindex="-1" data-quiz-question class="text-xl font-bold tracking-tight outline-none sm:text-2xl tiny:text-xl">Who is the quote for?</h2>
+      <p class="mt-1 text-sm text-muted-foreground tiny:hidden">We call you to set a time for your free visit. That is all we use this for.</p>
+      <div class="mt-4 grid gap-x-3 gap-y-3 sm:grid-cols-2 short:mt-3 short:gap-y-2.5">
+        <div>
+          <label for={id("firstName")} class="mb-1 block text-sm font-semibold">First name</label>
+          <input id={id("firstName")} name="firstName" type="text" autocomplete="given-name" required maxlength="80" aria-describedby={id("firstName-error")} class={input} />
+          <p id={id("firstName-error")} data-error-for="firstName" class="quiz-error"></p>
+        </div>
+        <div>
+          <label for={id("phone")} class="mb-1 block text-sm font-semibold">Phone</label>
+          <input id={id("phone")} name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby={id("phone-error")} class={input} />
+          <p id={id("phone-error")} data-error-for="phone" class="quiz-error"></p>
+        </div>
+        <div class="flex items-start gap-3 rounded-xl bg-muted/70 p-3 sm:col-span-2 short:p-2.5">
+          <input id={id("sms")} name="smsConsent" type="checkbox" class="mt-0.5 size-5 shrink-0 accent-primary" />
+          <div class="text-xs leading-snug text-muted-foreground">
+            <label for={id("sms")}>
+              <span class="font-semibold text-foreground">Text me about my quote (optional).</span> I agree to get texts from {business.name} about my quote and job. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for help.
+            </label>{" "}
+            See our <a href="/privacy-policy" class="font-semibold text-foreground underline underline-offset-2">Privacy Policy</a> and <a href="/terms-and-conditions" class="font-semibold text-foreground underline underline-offset-2">Terms</a>.
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label for={id("email")} class="mb-1 block text-sm font-semibold">Email</label>
+          <input id={id("email")} name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby={id("email-error")} class={input} />
+          <p id={id("email-error")} data-error-for="email" class="quiz-error"></p>
+        </div>
+      </div>
+      <p data-quiz-failure role="alert" class="quiz-error"></p>
+      <button type="submit" data-quiz-submit class="mt-4 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-70 short:mt-3 short:min-h-12">
+        <span data-quiz-submit-label>Get my free quote</span>
+      </button>
+    </form>
+
+    <div data-quiz-step="thanks" hidden class="py-4 text-center sm:py-8 short:py-4">
+      <span class="mx-auto grid size-14 place-items-center rounded-full bg-muted text-primary"><Icon name="tick" class="size-7" stroke={2.5} /></span>
+      <h2 tabindex="-1" data-quiz-question class="mt-4 text-2xl font-bold tracking-tight outline-none"><span data-quiz-thanks-name>Thank you.</span> We got it.</h2>
+      <p class="mx-auto mt-3 max-w-sm text-base text-muted-foreground">Your visit and written quote are free, with no charge and no pressure. We will call you to set a time. Want to talk sooner?</p>
+      <div class="mt-6 short:mt-5">
+        <Button href={phoneHref} variant="call" size="lg" icon="phone" class="max-[24rem]:px-5 max-[24rem]:text-base">Call {business.phone}</Button>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-quiz-live></p>
+</div>
+
+<style is:global>
+  .quiz-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin-top: 0.3rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .quiz-error:empty {
+    display: none;
+  }
+  .quiz-error::before {
+    content: "!";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--color-foreground);
+    color: var(--color-card);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+  .quiz-fill {
+    transition: transform 300ms ease-out;
+  }
+  [data-quiz-step].is-entering {
+    animation: quiz-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-quiz-step].is-entering-back {
+    animation: quiz-in-back 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes quiz-in {
+    from { opacity: 0; transform: translateX(18px); }
+  }
+  @keyframes quiz-in-back {
+    from { opacity: 0; transform: translateX(-18px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-fill { transition: none; }
+    [data-quiz-step].is-entering,
+    [data-quiz-step].is-entering-back { animation: none; }
+  }
+</style>
+
+<script>
+  import "@/scripts/quiz.ts";
+</script>

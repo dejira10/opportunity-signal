@@ -1,0 +1,16 @@
+---
+/** MobileBar — Call and Quote, always in reach at the bottom of a phone. */
+import Button from "@/components/ui/Button.astro";
+import { phoneHref } from "@/lib/contact";
+---
+
+<div role="region" aria-label="Call or get a quote" data-mobile-bar class="mobile-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-card px-3 pt-2.5 lg:hidden">
+  <Button href={phoneHref} variant="call" icon="phone">Call</Button>
+  <Button quiz={{ from: "Phone bar" }}>Free quote</Button>
+</div>
+
+<style>
+  .mobile-bar {
+    padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  }
+</style>

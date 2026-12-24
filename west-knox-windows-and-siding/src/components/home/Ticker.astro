@@ -1,0 +1,33 @@
+---
+/** Ticker — services and towns drifting by. Pauses on hover and with its button; still under reduced motion. */
+import { business } from "@/data/business";
+import MarqueePause from "@/components/ui/MarqueePause.astro";
+
+const items = business.towns.flatMap((town, i) => {
+  const service = business.services[i % business.services.length];
+  return service ? [service.name, town.name] : [town.name];
+});
+---
+
+<section class="relative overflow-hidden bg-primary py-4 text-primary-foreground" aria-label="What we do and where" data-marquee>
+  <div class="ticker-track flex w-max motion-reduce:w-auto">
+    {[0, 1].map((copy) => (
+      <ul role="list" aria-hidden={copy === 1 ? "true" : undefined} class:list={["flex shrink-0 items-center motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-6", copy === 1 && "motion-reduce:hidden"]}>
+        {items.map((name, i) => (
+          <li class:list={["flex items-center whitespace-nowrap font-heading text-base font-semibold", i % 2 === 1 && "text-primary-foreground/80", i > 13 && "motion-reduce:hidden"]}>
+            {name}<span class="mx-5 size-1.5 rounded-full bg-primary-foreground/50" aria-hidden="true"></span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+  <MarqueePause label="list of services and towns" class="absolute right-3 top-1/2 -translate-y-1/2" />
+</section>
+
+<style>
+  .ticker-track { animation: ticker 90s linear infinite; }
+  [data-marquee]:hover .ticker-track,
+  [data-marquee][data-paused] .ticker-track { animation-play-state: paused; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+</style>

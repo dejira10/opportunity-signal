@@ -1,0 +1,93 @@
+---
+/**
+ * Warranty — the band where a price list would sit. The company publishes no
+ * prices, so this shows what their printed warranties cover at no charge,
+ * with a switch between windows and siding.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { warranties } from "@/data/business";
+import { reveal } from "@/lib/reveal";
+---
+
+<section id="warranty" class="tiles bg-foreground py-20 text-background sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
+      <SectionIntro dark label="Lifetime limited warranty" class="max-w-2xl">If it fails later, the fix <em>costs you nothing.</em></SectionIntro>
+      <div role="tablist" aria-label="Pick a warranty" data-tabs class="glass inline-flex rounded-full p-1.5 max-sm:w-full">
+        {warranties.map((w, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${w.key}`}
+            aria-controls={`panel-${w.key}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            class="min-h-11 rounded-full px-5 text-sm font-semibold whitespace-nowrap text-background/85 transition-colors hover:text-background aria-selected:bg-card aria-selected:text-foreground max-sm:flex-1 max-sm:px-3"
+          >{w.tab}</button>
+        ))}
+      </div>
+    </div>
+
+    {warranties.map((w, i) => (
+      <div role="tabpanel" id={`panel-${w.key}`} aria-labelledby={`tab-${w.key}`} hidden={i > 0} class="panel mt-10 lg:mt-14" {...(i === 0 ? reveal() : {})}>
+        <div class="grid gap-4 lg:grid-cols-[1.15fr_2fr]">
+          <div class="flex flex-col rounded-2xl bg-card p-7 text-card-foreground sm:p-8">
+            <Icon name="shield" class="size-8 text-primary" />
+            <p class="mt-5 font-heading text-2xl font-extrabold leading-tight tracking-tight">Your {w.item} are covered {w.term}.</p>
+            <p class="mt-3 text-muted-foreground">If something was made wrong or put in wrong, we make it right. We leave you a copy with every quote.</p>
+            <div class="mt-6 flex-1"></div>
+            <Button href={w.pdf} external variant="outline" icon="clipboard" class="self-start max-sm:w-full">{w.pdfLabel}</Button>
+          </div>
+          <ul role="list" class="grid gap-4 sm:grid-cols-6">
+            {w.covered.map((item, n) => (
+              <li class:list={["glass flex items-center justify-between gap-4 rounded-2xl p-5 sm:block sm:p-6", n < 2 ? "sm:col-span-3" : "sm:col-span-2"]}>
+                <p class="order-2 font-heading text-4xl font-extrabold tracking-tight text-ring sm:text-5xl">$0</p>
+                <div class="sm:mt-3">
+                  <h3 class="text-lg font-bold">{item.name}</h3>
+                  <p class="text-[0.9375rem] text-background/75">{item.note}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="mt-6 max-w-3xl text-sm text-background/75">{w.fine}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .panel.is-shown { animation: panel-in 260ms ease-out; }
+  @keyframes panel-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .panel.is-shown { animation: none; } }
+</style>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const pick = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute("aria-selected", String(on));
+        other.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(other.getAttribute("aria-controls") ?? "");
+        if (!panel) continue;
+        panel.hidden = !on;
+        panel.classList.toggle("is-shown", on);
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => pick(tab));
+      tab.addEventListener("keydown", (event) => {
+        const move = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        const next = tabs[(i + move + tabs.length) % tabs.length];
+        if (move === 0 || !next) return;
+        event.preventDefault();
+        pick(next);
+        next.focus();
+      });
+    });
+  }
+</script>

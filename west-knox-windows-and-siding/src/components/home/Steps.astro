@@ -1,0 +1,73 @@
+---
+/** Steps — how it works: three numbered steps on a line that fills as it scrolls into view. */
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { stagger } from "@/lib/reveal";
+
+const steps = [
+  { title: "We come to you.", text: "John visits your home, listens and measures. Ask him anything. The visit is free." },
+  { title: "You get one exact price.", text: "It is written down, with the timeline and what we will do. Take your time with it." },
+  { title: "We build it and clean up.", text: "Your windows and siding are put in by certified installers. Then we clean up, inside and out." },
+];
+---
+
+<section id="how-it-works" class="bg-muted py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionIntro label="How it works" class="max-w-2xl">From first call to <em>finished home</em> in three steps.</SectionIntro>
+    <ol role="list" data-steps class="steps relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-3 lg:gap-8">
+      {steps.map((step, i) => (
+        <li class="relative z-10 pl-20 lg:pl-0" {...stagger(i, { step: 250 })}>
+          <span class="absolute left-0 top-0 grid size-14 place-items-center rounded-full bg-primary font-heading text-xl font-extrabold text-primary-foreground ring-8 ring-muted lg:relative" aria-hidden="true">{i + 1}</span>
+          <h3 class="text-xl font-bold tracking-tight sm:text-2xl lg:mt-6">{step.title}</h3>
+          <p class="mt-2 max-w-sm text-lg leading-relaxed text-muted-foreground">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps::before,
+  .steps::after {
+    content: "";
+    position: absolute;
+    left: 1.6875rem;
+    top: 1.75rem;
+    bottom: 6.5rem;
+    width: 2px;
+    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+  .steps::after {
+    background: var(--color-primary);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 1600ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .steps[data-filled]::after { transform: none; }
+  @media (width >= 64rem) {
+    .steps::before,
+    .steps::after {
+      left: 0;
+      right: calc((100% - 4rem) / 3);
+      top: 1.6875rem;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .steps::after { transform: scaleX(0); transform-origin: left; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steps::after { transition: none; transform: none; }
+  }
+</style>
+
+<script>
+  const line = document.querySelector<HTMLElement>("[data-steps]");
+  if (line) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      line.setAttribute("data-filled", "");
+      observer.disconnect();
+    }, { threshold: 0.35 });
+    observer.observe(line);
+  }
+</script>

@@ -1,0 +1,31 @@
+---
+/**
+ * QuizDialog — the same quiz in a pop up. Opens only on a click on something
+ * with `data-quiz-open` (Button's `quiz` prop writes it), never by itself.
+ */
+import Quiz from "./Quiz.astro";
+---
+
+<dialog data-quiz-dialog aria-label="Get a free quote" class="quiz-dialog m-auto w-[min(37rem,calc(100vw-1.5rem))] max-w-none overflow-visible bg-transparent p-0">
+  <Quiz where="popup" />
+</dialog>
+
+<style>
+  .quiz-dialog {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    border-radius: 1rem;
+  }
+  .quiz-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+  }
+  .quiz-dialog[open] {
+    animation: dialog-in 220ms ease-out;
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-dialog[open] { animation: none; }
+  }
+</style>

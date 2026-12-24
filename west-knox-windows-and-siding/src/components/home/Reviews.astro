@@ -1,0 +1,93 @@
+---
+/** Reviews — real Google reviews: the rating stays put on the left while the words scroll on the right. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business, leadReview, reviews } from "@/data/business";
+import { reveal, stagger } from "@/lib/reveal";
+
+// How many of the reviews use each word, counted from the listing.
+const words = [
+  { word: "John", count: 14 },
+  { word: "crew or team", count: 13 },
+  { word: "professional", count: 10 },
+  { word: "recommend", count: 9 },
+];
+const initial = (name: string) => name.charAt(0).toUpperCase();
+---
+
+<section id="reviews" class="py-20 sm:py-28">
+  <div class="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div class="self-start lg:sticky lg:top-28">
+      <SectionIntro label="Reviews" size="small">What <em>Knoxville homeowners</em> say.</SectionIntro>
+      <div class="mt-7 rounded-2xl bg-card p-6 shadow-md shadow-foreground/5 ring-1 ring-border" {...reveal()}>
+        <div class="flex items-center gap-4">
+          <p class="font-heading text-6xl font-extrabold tracking-tight">{business.google.rating}</p>
+          <div>
+            <StarRating class="flex gap-0.5" starClass="size-5" ariaLabel="4.9 out of 5 stars on Google" />
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><GoogleLogo class="size-4" />{business.google.count} Google reviews</p>
+          </div>
+        </div>
+        <p class="mt-5 text-sm font-semibold">Words that keep coming up</p>
+        <ul role="list" class="mt-2.5 flex flex-wrap gap-2">
+          {words.map((w) => <li class="rounded-full bg-muted px-3 py-1.5 text-sm font-medium">{w.word} <span class="text-primary">{w.count} times</span></li>)}
+        </ul>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href={business.google.readUrl} external iconRight="arrowUpRight" size="sm" class="max-sm:w-full">Read all reviews on Google</Button>
+        <Button href={business.google.writeUrl} external variant="outline" size="sm" class="max-sm:w-full">Leave us a review</Button>
+      </div>
+    </div>
+
+    <div>
+      <figure class="rounded-2xl bg-foreground p-7 text-background sm:p-10" {...reveal()}>
+        <StarRating class="flex gap-1" starClass="size-6" />
+        <blockquote class="mt-5 font-heading text-2xl font-bold leading-snug tracking-tight text-pretty sm:text-3xl">“{leadReview.text}”</blockquote>
+        <figcaption class="mt-6 flex items-center gap-3">
+          <span class="glass grid size-11 shrink-0 place-items-center rounded-full font-heading font-bold text-ring" aria-hidden="true">{initial(leadReview.name)}</span>
+          <span><span class="block font-semibold">{leadReview.name}</span><span class="text-sm text-background/75">{leadReview.job}, second project, {leadReview.year}</span></span>
+        </figcaption>
+      </figure>
+
+      <div data-reviews class="mt-5 gap-5 sm:columns-2">
+        {reviews.map((review, i) => (
+          <figure data-more={i > 3 ? "" : undefined} class="review mb-5 break-inside-avoid rounded-2xl bg-card p-6 shadow-md shadow-foreground/5 ring-1 ring-border" {...stagger(i % 4, { step: 60 })}>
+            <div class="flex items-center justify-between gap-3">
+              <span class="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-primary">{review.job}</span>
+              <StarRating class="flex gap-0.5" starClass="size-4" />
+            </div>
+            <p class="mt-4 font-heading text-lg font-bold tracking-tight">{review.title}</p>
+            <blockquote class="mt-1.5 leading-relaxed text-muted-foreground">“{review.text}”</blockquote>
+            <figcaption class="mt-4 flex items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-muted font-heading text-sm font-bold text-primary" aria-hidden="true">{initial(review.name)}</span>
+              <span class="text-sm"><span class="font-semibold">{review.name}</span>, {review.year}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <button type="button" data-reviews-more class="mb-5 min-h-12 w-full rounded-full bg-card px-6 font-semibold ring-1 ring-inset ring-foreground/20 hover:bg-muted sm:hidden">Show {reviews.length - 4} more reviews</button>
+      <p class="mt-1 flex items-center gap-2 text-sm sm:mt-5 text-muted-foreground"><Icon name="message" class="size-4" />Some reviews are shortened. The full ones are on Google.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (width < 40rem) {
+    [data-reviews]:not([data-all]) .review[data-more] { display: none; }
+  }
+</style>
+
+<script>
+  // On a phone the last few reviews wait behind a button.
+  const list = document.querySelector<HTMLElement>("[data-reviews]");
+  const more = document.querySelector<HTMLButtonElement>("[data-reviews-more]");
+  more?.addEventListener("click", () => {
+    list?.setAttribute("data-all", "");
+    more.hidden = true;
+    const next = list?.querySelector<HTMLElement>("[data-more]");
+    next?.setAttribute("tabindex", "-1");
+    next?.focus({ preventScroll: true });
+  });
+</script>

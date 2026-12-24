@@ -1,0 +1,87 @@
+---
+/** FinalCta — the last ask: call or quote, three questions worth asking any company, and a short form. */
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business } from "@/data/business";
+import { phoneHref } from "@/lib/contact";
+import { reveal, stagger } from "@/lib/reveal";
+
+const asks = [
+  { q: "Is the labor covered for life?", a: "Ours is, for as long as you own your windows." },
+  { q: "Is the installation covered too?", a: "Ours is. That is where most trouble starts." },
+  { q: "Will you leave me a copy?", a: "We do, with every quote we write." },
+];
+const input = "block h-12 w-full rounded-xl border border-foreground/45 bg-card px-3.5 text-base text-foreground aria-invalid:border-2 aria-invalid:border-foreground";
+---
+
+<section id="contact" class="bg-foreground py-20 text-background sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="grid items-center gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div>
+        <SectionIntro dark label="Free quote">Ready for one <em>honest price?</em></SectionIntro>
+        <p class="mt-5 max-w-lg text-lg leading-relaxed text-background/85">Get at least three quotes, and make one of them ours. The visit is free and so is a no.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={phoneHref} variant="call" size="lg" icon="phone" class="max-sm:w-full">Call {business.phone}</Button>
+          <Button variant="ghost" size="lg" quiz={{ from: "Final section" }} class="max-sm:w-full">Get a free quote</Button>
+        </div>
+      </div>
+      <div>
+        <p class="font-heading text-lg font-bold">Ask every company these three things.</p>
+        <ol role="list" class="mt-4 grid gap-3">
+          {asks.map((ask, i) => (
+            <li class="glass flex items-start gap-4 rounded-2xl p-5" {...stagger(i)}>
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-background/10 font-heading font-extrabold text-ring" aria-hidden="true">{i + 1}</span>
+              <div><h3 class="text-lg font-bold leading-snug">{ask.q}</h3><p class="text-background/80">{ask.a}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <div class="mt-14 rounded-2xl bg-card p-6 text-card-foreground sm:p-9 lg:mt-20" {...reveal()}>
+      <form data-contact-form novalidate aria-labelledby="contact-title" class="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div>
+          <h3 id="contact-title" class="text-2xl font-extrabold tracking-tight">Rather have us call you?</h3>
+          <p class="mt-2 text-muted-foreground">Leave your name and number. We call back in office hours.</p>
+        </div>
+        <div>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="contact-name" class="mb-1 block text-sm font-semibold">Name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="contact-name-error" class={input} />
+              <p id="contact-name-error" data-contact-error="name" class="quiz-error"></p>
+            </div>
+            <div>
+              <label for="contact-phone" class="mb-1 block text-sm font-semibold">Phone</label>
+              <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="contact-phone-error" class={input} />
+              <p id="contact-phone-error" data-contact-error="phone" class="quiz-error"></p>
+            </div>
+            <div>
+              <label for="contact-email" class="mb-1 block text-sm font-semibold">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
+              <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="contact-email-error" class={input} />
+              <p id="contact-email-error" data-contact-error="email" class="quiz-error"></p>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="contact-note" class="mb-1 block text-sm font-semibold">What do you need? <span class="font-normal text-muted-foreground">(optional)</span></label>
+              <textarea id="contact-note" name="note" rows="2" maxlength="2000" class="block w-full rounded-xl border border-foreground/45 bg-card px-3.5 py-2.5 text-base text-foreground"></textarea>
+            </div>
+          </div>
+          <p data-contact-failure role="alert" class="quiz-error"></p>
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button type="submit" class="max-sm:w-full">Ask for a call back</Button>
+            <p class="text-sm text-muted-foreground">We use this only to call you. See our <a href="/privacy-policy" class="font-semibold text-foreground underline underline-offset-2">Privacy Policy</a>.</p>
+          </div>
+        </div>
+      </form>
+      <div data-contact-thanks hidden class="py-4 text-center">
+        <h3 tabindex="-1" class="text-2xl font-extrabold tracking-tight outline-none">Thank you. We got your message.</h3>
+        <p class="mt-2 text-muted-foreground">We will call you back in office hours. Want to talk sooner?</p>
+        <Button href={phoneHref} variant="call" icon="phone" class="mt-5">Call {business.phone}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/contact-form.ts";
+</script>

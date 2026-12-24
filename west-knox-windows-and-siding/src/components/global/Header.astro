@@ -1,0 +1,186 @@
+---
+/**
+ * Header — a floating white bar: logo, section links, two menus (every
+ * service, every town), the phone and the quote button. A service jumps to
+ * its card; a town opens the quiz with that town filled in. Below `lg` it is
+ * the logo, a call button and a menu that opens under the bar.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import { business, logo } from "@/data/business";
+import { serviceIconPath } from "@/lib/icons";
+import { phoneHref } from "@/lib/contact";
+import { MAIN_CONTENT_ID } from "@/lib/a11y";
+
+const links = [
+  { label: "Warranty", href: "/#warranty" },
+  { label: "About", href: "/#about" },
+  { label: "Reviews", href: "/#reviews" },
+];
+const item = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary";
+const top = "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.9375rem] font-medium text-foreground transition-colors hover:bg-muted";
+---
+
+<a
+  href={`#${MAIN_CONTENT_ID}`}
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-card focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-foreground"
+>
+  Skip to main content
+</a>
+<slot />
+
+<header data-header class="fixed inset-x-0 top-0 z-40 px-3 pt-3 lg:px-6">
+  <div class="mx-auto max-w-7xl rounded-2xl bg-card shadow-lg shadow-foreground/15 ring-1 ring-foreground/10">
+    <div class="flex h-16 items-center gap-2 pl-4 pr-2.5 lg:pl-5 lg:pr-3">
+      <a href="/" class="mr-auto flex min-h-11 items-center rounded-lg" aria-label={`${business.name}, home`}>
+        <img src={logo.src} alt="" width={logo.width} height={logo.height} class="h-11 w-auto" />
+      </a>
+
+      <nav aria-label="Main" class="hidden items-center lg:flex">
+        <div class="relative" data-menu>
+          <button type="button" class={top} aria-expanded="false" aria-controls="menu-services" data-menu-button>
+            Services <Icon name="chevronDown" class="size-4 transition-transform" stroke={2} />
+          </button>
+          <div id="menu-services" hidden data-menu-panel class="absolute left-0 top-full w-80 pt-4">
+            <ul role="list" class="rounded-2xl bg-card p-2 shadow-xl shadow-foreground/20 ring-1 ring-foreground/10">
+              {business.services.map((service) => (
+                <li>
+                  <a href={`/#service-${service.slug}`} class:list={[item, "gap-3"]}>
+                    <Icon path={serviceIconPath(service.icon)} class="size-5 text-primary" />{service.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div class="relative" data-menu>
+          <button type="button" class={top} aria-expanded="false" aria-controls="menu-towns" data-menu-button>
+            Service Area <Icon name="chevronDown" class="size-4 transition-transform" stroke={2} />
+          </button>
+          <div id="menu-towns" hidden data-menu-panel class="absolute left-1/2 top-full w-[32rem] -translate-x-1/2 pt-4">
+            <div class="rounded-2xl bg-card p-2 shadow-xl shadow-foreground/20 ring-1 ring-foreground/10">
+              <p class="px-3 pb-1 pt-2 text-sm text-muted-foreground">Pick your town to start a free quote.</p>
+              <ul role="list" class="grid grid-cols-3">
+                {business.towns.map((town) => (
+                  <li><button type="button" class={item} data-quiz-open data-quiz-area={town.name} data-quiz-from={`Menu, ${town.name}`} aria-haspopup="dialog">{town.name}</button></li>
+                ))}
+                <li><a href="/#service-area" class:list={[item, "font-semibold text-primary"]}>See the map</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        {links.map((link) => <a href={link.href} class={top}>{link.label}</a>)}
+      </nav>
+
+      <div class="ml-auto flex items-center gap-2 lg:ml-3">
+        <a href={phoneHref} class="hidden min-h-11 items-center gap-2 rounded-full px-2 font-semibold whitespace-nowrap text-foreground hover:text-primary lg:inline-flex">
+          <Icon name="phone" class="size-4 text-primary" stroke={2} />{business.phone}
+        </a>
+        <Button size="sm" quiz={{ from: "Header" }} class="max-lg:hidden">Free quote</Button>
+        <a href={phoneHref} aria-label={`Call ${business.phone}`} class="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground lg:hidden">
+          <Icon name="phone" class="size-5" stroke={2} />
+        </a>
+        <button type="button" data-drawer-button aria-expanded="false" aria-controls="drawer" aria-label="Menu" class="inline-flex size-11 items-center justify-center rounded-full bg-muted text-foreground lg:hidden">
+          <span data-when-closed class="contents"><Icon name="menu" class="size-5" stroke={2} /></span>
+          <span data-when-open hidden class="contents"><Icon name="close" class="size-5" stroke={2} /></span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="drawer" hidden aria-label="Menu" class="max-h-[calc(100dvh-11rem)] overflow-y-auto border-t border-border p-3 lg:hidden">
+      <details class="group">
+        <summary class:list={[item, "cursor-pointer list-none justify-between text-base font-semibold"]}>Services <Icon name="chevronDown" class="size-5 transition-transform group-open:rotate-180" stroke={2} /></summary>
+        <ul role="list" class="pb-2 pl-2">
+          {business.services.map((service) => <li><a href={`/#service-${service.slug}`} class={item}>{service.name}</a></li>)}
+        </ul>
+      </details>
+      <details class="group">
+        <summary class:list={[item, "cursor-pointer list-none justify-between text-base font-semibold"]}>Service Area <Icon name="chevronDown" class="size-5 transition-transform group-open:rotate-180" stroke={2} /></summary>
+        <ul role="list" class="grid grid-cols-2 pb-2 pl-2">
+          {business.towns.map((town) => (
+            <li><button type="button" class={item} data-quiz-open data-quiz-area={town.name} data-quiz-from={`Menu, ${town.name}`} aria-haspopup="dialog">{town.name}</button></li>
+          ))}
+        </ul>
+      </details>
+      {[...links, { label: "Questions", href: "/#faq" }].map((link) => <a href={link.href} class:list={[item, "text-base font-semibold"]}>{link.label}</a>)}
+    </nav>
+  </div>
+</header>
+
+<style>
+  summary::-webkit-details-marker { display: none; }
+  [data-menu-button][aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
+  [data-when-closed][hidden], [data-when-open][hidden] { display: none; }
+</style>
+
+<script>
+  // Desktop menus: click or hover opens, Escape or leaving closes.
+  const menus = [...document.querySelectorAll<HTMLElement>("[data-menu]")].flatMap((root) => {
+    const button = root.querySelector<HTMLButtonElement>("[data-menu-button]");
+    const panel = root.querySelector<HTMLElement>("[data-menu-panel]");
+    return button && panel ? [{ root, button, panel }] : [];
+  });
+  type Menu = (typeof menus)[number];
+  const set = (menu: Menu, open: boolean) => {
+    menu.panel.hidden = !open;
+    menu.button.setAttribute("aria-expanded", String(open));
+  };
+  const only = (open: Menu | null) => menus.forEach((menu) => set(menu, menu === open));
+  const hover = window.matchMedia("(hover: hover)").matches;
+  for (const menu of menus) {
+    let hoveredAt = 0;
+    menu.button.addEventListener("click", () => {
+      // The hover that came with this click already opened it: leave it open.
+      if (performance.now() - hoveredAt < 400) return;
+      only(menu.panel.hidden ? menu : null);
+    });
+    if (hover) {
+      let timer = 0;
+      menu.root.addEventListener("pointerenter", () => {
+        window.clearTimeout(timer);
+        if (menu.panel.hidden) hoveredAt = performance.now();
+        only(menu);
+      });
+      menu.root.addEventListener("pointerleave", () => {
+        timer = window.setTimeout(() => set(menu, false), 160);
+      });
+    }
+    menu.root.addEventListener("focusout", (event) => {
+      if (!(event.relatedTarget instanceof Node) || !menu.root.contains(event.relatedTarget)) set(menu, false);
+    });
+    menu.panel.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a, button")) set(menu, false);
+    });
+  }
+
+  // Phone menu.
+  const button = document.querySelector<HTMLButtonElement>("[data-drawer-button]");
+  const drawer = document.getElementById("drawer");
+  const toggle = (open: boolean) => {
+    if (!button || !drawer) return;
+    drawer.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    const closed = button.querySelector<HTMLElement>("[data-when-closed]");
+    const opened = button.querySelector<HTMLElement>("[data-when-open]");
+    if (closed) closed.hidden = open;
+    if (opened) opened.hidden = !open;
+  };
+  button?.addEventListener("click", () => toggle(drawer?.hidden === true));
+  drawer?.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a, button")) toggle(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (drawer && !drawer.hidden && event.target instanceof Element && !event.target.closest("[data-header]")) toggle(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const open = menus.find((menu) => !menu.panel.hidden);
+    if (open) {
+      only(null);
+      open.button.focus();
+    } else if (drawer && !drawer.hidden) {
+      toggle(false);
+      button?.focus();
+    }
+  });
+</script>

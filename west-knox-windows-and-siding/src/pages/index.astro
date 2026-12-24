@@ -1,0 +1,36 @@
+---
+/**
+ * Home, the one full page of this site.
+ *
+ *   Hero with the quote quiz, Ticker, Services, Warranty (where a price list
+ *   would sit), Owner, WhyUs, Steps, Reviews, ServiceArea, Faq, FinalCta.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/home/Hero.astro";
+import Ticker from "@/components/home/Ticker.astro";
+import Services from "@/components/home/Services.astro";
+import Warranty from "@/components/home/Warranty.astro";
+import Owner from "@/components/home/Owner.astro";
+import WhyUs from "@/components/home/WhyUs.astro";
+import Steps from "@/components/home/Steps.astro";
+import Reviews from "@/components/home/Reviews.astro";
+import ServiceArea from "@/components/home/ServiceArea.astro";
+import Faq from "@/components/home/Faq.astro";
+import FinalCta from "@/components/home/FinalCta.astro";
+import { photos } from "@/data/business";
+---
+
+<Layout>
+  <link slot="head" rel="preload" as="image" href={photos.hero.src} fetchpriority="high" />
+  <Hero />
+  <Ticker />
+  <Services />
+  <Warranty />
+  <Owner />
+  <WhyUs />
+  <Steps />
+  <Reviews />
+  <ServiceArea />
+  <Faq />
+  <FinalCta />
+</Layout>

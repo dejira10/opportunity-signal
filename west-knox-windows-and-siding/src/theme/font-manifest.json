@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "heading": { "family": "Plus Jakarta Sans", "weights": [600, 700, 800], "fallback": "sans-serif" },
+  "body": { "family": "Inter", "weights": [400, 500, 600, 700], "fallback": "sans-serif" }
+}

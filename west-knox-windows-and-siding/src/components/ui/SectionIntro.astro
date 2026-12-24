@@ -1,0 +1,33 @@
+---
+/**
+ * SectionIntro — the small spaced label and the headline that open a band.
+ * Wrap the key phrase in <em>: it takes the brand blue on a light band and
+ * its lighter shade on a dark one.
+ */
+import { reveal } from "@/lib/reveal";
+interface Props {
+  label: string;
+  dark?: boolean;
+  size?: "section" | "small";
+  class?: string;
+  headingId?: string;
+}
+const { label, dark = false, size = "section", class: className, headingId } = Astro.props;
+---
+
+<div class:list={["intro", dark && "intro-dark", className]} {...reveal()}>
+  <p class:list={["text-xs font-semibold uppercase tracking-[0.18em]", dark ? "text-ring" : "text-primary"]}>{label}</p>
+  <h2 id={headingId} class:list={["mt-3 font-extrabold tracking-tight text-balance", size === "section" ? "text-3xl leading-[1.12] sm:text-4xl lg:text-[2.75rem]" : "text-3xl leading-[1.12] sm:text-4xl"]}>
+    <slot />
+  </h2>
+</div>
+
+<style>
+  .intro :global(em) {
+    font-style: normal;
+    color: var(--color-primary);
+  }
+  .intro-dark :global(em) {
+    color: var(--color-ring);
+  }
+</style>

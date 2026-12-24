@@ -1,0 +1,67 @@
+---
+/** WhyUs — why homeowners call, as a bento of real facts. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { badges, business, photos } from "@/data/business";
+import { stagger } from "@/lib/reveal";
+
+const card = "flex h-full flex-col rounded-2xl p-6 sm:p-7";
+const white = "bg-card shadow-md shadow-foreground/5 ring-1 ring-border";
+---
+
+<section class="pb-20 sm:pb-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionIntro label="Why locals call us" class="max-w-3xl">People hire us once, then call for the <em>next project.</em></SectionIntro>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+      <figure class:list={["overflow-hidden rounded-2xl sm:col-span-2 lg:row-span-2", white, "flex flex-col"]} {...stagger(0)}>
+        <img src={photos.archedStucco.src} alt={photos.archedStucco.alt} width="1104" height="684" loading="lazy" class="aspect-[16/10] w-full flex-1 object-cover" />
+        <figcaption class="p-6 sm:p-7">
+          <blockquote class="font-heading text-xl font-bold leading-snug tracking-tight sm:text-2xl">“Your team delivered on everything promised.”</blockquote>
+          <p class="mt-2 text-muted-foreground">Mike and Cindy C., new windows</p>
+        </figcaption>
+      </figure>
+
+      <div class:list={[card, white]} {...stagger(1)}>
+        <GoogleLogo class="size-8" />
+        <p class="mt-4 font-heading text-5xl font-extrabold tracking-tight">{business.google.rating}</p>
+        <StarRating class="mt-2 flex gap-0.5" starClass="size-5" ariaLabel="4.9 out of 5 stars on Google" />
+        <p class="mt-2 text-muted-foreground">from {business.google.count} Google reviews</p>
+        <div class="flex-1"></div>
+        <Button href={business.google.readUrl} external variant="outline" size="sm" iconRight="arrowUpRight" class="mt-5">Read them on Google</Button>
+      </div>
+
+      <div class:list={[card, "bg-accent text-accent-foreground"]} {...stagger(2)}>
+        <Icon name="thumbsUp" class="size-8" />
+        <h3 class="mt-4 text-2xl font-extrabold leading-tight tracking-tight">You can say no.</h3>
+        <p class="mt-2">We take it just as graciously as a yes. Nobody keeps you at the kitchen table.</p>
+      </div>
+
+      <div class:list={[card, white]} {...stagger(3)}>
+        <Icon name="clipboard" class="size-8 text-primary" />
+        <h3 class="mt-4 text-xl font-bold leading-tight tracking-tight">Paper you can keep.</h3>
+        <p class="mt-2 text-muted-foreground">You get a detailed quote, our license, proof of insurance and the warranty, all in writing.</p>
+      </div>
+
+      <div class:list={[card, "bg-foreground text-background"]} {...stagger(4)}>
+        <Icon name="clock" class="size-8 text-ring" />
+        <h3 class="mt-4 text-xl font-bold leading-tight tracking-tight">No two hour show.</h3>
+        <p class="mt-2 text-background/80">No high pressure and no price that drops when you reach for the door.</p>
+      </div>
+
+      <div class:list={["rounded-2xl sm:col-span-2 lg:col-span-4", white, "flex flex-wrap items-center gap-x-8 gap-y-5 p-6 sm:p-7"]} {...stagger(5)}>
+        <div class="flex items-center gap-3">
+          {badges.map((badge) => <img src={badge.src} alt={badge.alt} width={badge.width} height={badge.height} loading="lazy" class="h-[4.5rem] w-auto" />)}
+        </div>
+        <div class="min-w-0 flex-1 basis-80">
+          <h3 class="text-xl font-bold tracking-tight sm:text-2xl">Licensed, insured and certified to install.</h3>
+          <p class="mt-1 text-muted-foreground">Our installers are certified for both windows and siding. Ask for the papers. We bring copies with your quote.</p>
+        </div>
+        <Button quiz={{ from: "Why us, licensed card" }} class="max-sm:w-full">Get a free quote</Button>
+      </div>
+    </div>
+  </div>
+</section>

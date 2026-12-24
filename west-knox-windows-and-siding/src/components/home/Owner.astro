@@ -1,0 +1,56 @@
+---
+/** Owner — who you deal with. No photo of John was published, so two of the company's own jobs stand here. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business, photos } from "@/data/business";
+import { phoneHref } from "@/lib/contact";
+import { reveal, stagger } from "@/lib/reveal";
+
+const stats = [
+  { count: "4.9", before: "", label: "stars on Google" },
+  { count: "28", before: "", label: "Google reviews" },
+  { count: "28", before: "", label: "reviews we wrote back to" },
+  { count: "0", before: "$", label: "for the visit and the quote" },
+];
+---
+
+<section id="about" class="py-20 sm:py-28">
+  <div class="mx-auto grid max-w-7xl items-center gap-x-16 gap-y-12 px-5 sm:px-8 lg:grid-cols-2">
+    <div class="grid grid-cols-2 gap-4 max-lg:order-2 sm:grid-cols-5 sm:grid-rows-[auto_1fr]" {...reveal()}>
+      <div class="col-span-2 flex items-center gap-3 rounded-2xl bg-card p-4 shadow-md shadow-foreground/5 ring-1 ring-border sm:col-start-4 sm:row-start-1">
+        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-primary"><Icon name="home" class="size-5" /></span>
+        <p class="leading-tight"><span class="block font-heading font-bold">{business.owner.name}</span><span class="text-sm text-muted-foreground">Owner, president</span></p>
+      </div>
+      <figure class="sm:col-span-3 sm:col-start-1 sm:row-span-2 sm:row-start-1">
+        <img src={photos.fullExterior.src} alt={photos.fullExterior.alt} width="1104" height="684" loading="lazy" class="aspect-square w-full rounded-2xl object-cover sm:aspect-[4/5]" />
+        <figcaption class="mt-3 text-sm text-muted-foreground">New windows, siding and gutters</figcaption>
+      </figure>
+      <figure class="sm:col-span-2 sm:col-start-4 sm:row-start-2 sm:flex sm:flex-col">
+        <img src={photos.blueSiding.src} alt={photos.blueSiding.alt} width="1104" height="684" loading="lazy" class="aspect-square w-full rounded-2xl object-cover sm:aspect-auto sm:h-0 sm:min-h-0 sm:flex-1" />
+        <figcaption class="mt-3 text-sm text-muted-foreground">New siding, old chimney gone</figcaption>
+      </figure>
+    </div>
+
+    <div>
+      <SectionIntro label={`Meet ${business.owner.name}`}>We tell you what we do, how we do it and <em>what it costs.</em></SectionIntro>
+      <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground" {...reveal()}>
+        <p>John runs a family owned company, and he is the one who comes to your home. He listens first. Then he measures, walks you through your choices and writes down one exact price.</p>
+        <p>There is no two hour sales show and no make believe discount. If the answer is no, we take it just as graciously as a yes.</p>
+      </div>
+      <dl class="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
+        {stats.map((stat, i) => (
+          <div class="flex flex-col-reverse justify-end rounded-2xl bg-card p-5 shadow-md shadow-foreground/5 ring-1 ring-border" {...stagger(i, { step: 70 })}>
+            <dt class="mt-1 text-sm leading-snug text-muted-foreground">{stat.label}</dt>
+            <dd class="font-heading text-4xl font-extrabold tabular-nums tracking-tight text-primary sm:text-5xl">{stat.before}{stat.count === "0" ? "0" : <span data-count-up={stat.count}>{stat.count}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+      <Button href={phoneHref} variant="call" size="lg" icon="phone" class="mt-8 max-sm:w-full">Call John’s office</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/count-up.ts";
+</script>

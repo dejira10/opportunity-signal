@@ -1,0 +1,202 @@
+---
+/**
+ * CookieNotice — a small, quiet consent card in the bottom-left corner (above
+ * the floating action bar on phones). One sentence, a link to the privacy
+ * policy, and Decline and Accept as two buttons of the same size and look:
+ * declining is as easy as accepting.
+ *
+ * The choice is remembered in the visitor's browser (`localStorage`, key
+ * `cookie-consent`: "accepted" | "declined"), so the card shows once. It
+ * starts hidden and the script reveals it only when there is no stored
+ * choice, so a returning visitor never sees it flash; without JavaScript it
+ * never shows.
+ *
+ * Changing your mind: any element with `data-cookie-preferences` (the footer's
+ * "Cookie preferences" link) opens the card again, saying what was chosen.
+ * Those elements start `hidden` and this script shows them, so there is never
+ * a link that does nothing.
+ *
+ * Keyboard: Layout renders the card right after the nav, so a keyboard user
+ * reaches it within the first few Tabs instead of after the whole page. After a
+ * choice, focus goes back to where it was before the card (the link that
+ * opened it, or the last thing focused on the page, else the page's <h1>), so
+ * the next Tab carries on from there. Escape hides it for this page without
+ * choosing (it shows again on the next page until the visitor decides). While
+ * it is open the page keeps its height clear at the bottom
+ * (`--cookie-notice-space`, read by global.css), so a link focused with Tab
+ * scrolls up above the card instead of under it.
+ *
+ * UI only: the template sets no cookies of its own. What the card stores and
+ * fires is what Heysegment's analytics read (the contract in the script
+ * below), so Decline stops them, on this page at once and on every page after.
+ * Anything else the site adds that sets cookies must follow the same choice.
+ */
+---
+
+<div
+  id="cookie-notice"
+  role="region"
+  aria-label="Cookie notice"
+  hidden
+  class="cookie-notice fixed z-50 inset-x-3 bottom-20 sm:inset-x-auto sm:left-5 sm:max-w-sm lg:bottom-5 rounded-2xl bg-card text-foreground ring-1 ring-border shadow-lg p-3 sm:p-4"
+>
+  <p class="text-sm/relaxed text-muted-foreground">
+    Cookies help us see how this site is used.{" "}
+    <a href="/privacy-policy" class="font-semibold text-foreground underline underline-offset-2 hover:text-primary transition-colors">Privacy policy</a>
+  </p>
+  <p data-cookie-current hidden class="mt-2 text-xs text-muted-foreground"></p>
+  <div class="mt-2 flex items-center justify-end gap-2">
+    <button
+      type="button"
+      data-cookie-choice="declined"
+      class="min-h-10 px-4 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      Decline
+    </button>
+    <button
+      type="button"
+      data-cookie-choice="accepted"
+      class="min-h-10 px-4 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      Accept
+    </button>
+  </div>
+</div>
+
+<style>
+  .cookie-notice:not([hidden]) {
+    animation: cookie-notice-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes cookie-notice-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-notice:not([hidden]) { animation: none; }
+  }
+</style>
+
+<script>
+  /*
+   * Heysegment's analytics contract. The analytics script on every page reads
+   * exactly these names, so do not rename them:
+   *
+   *   localStorage "cookie-consent" = "accepted" | "declined"   read as each page loads
+   *   window event "cookie-consent", detail "accepted" | "declined"   read the moment the visitor decides
+   *
+   * DEFAULT MODE (how the templates ship): every visitor is measured unless
+   * they decline. On "declined" the analytics stop sending at once, drop
+   * anything waiting to be sent and set their `hs_no_measure` cookie, so the
+   * server keeps nothing that ties a saved form entry to the visit either.
+   * Every later page reads the stored "declined" and sends nothing. "accepted"
+   * (after a decline, from Cookie preferences) starts them again. If storage is
+   * blocked the choice is not remembered, so a decline lasts only for the page.
+   *
+   * CONSENT MODE (measure no one until they accept): add this tag to the
+   * <head> in src/layouts/Layout.astro, so it is on every page:
+   *
+   *   <meta name="heysegment:analytics" content="consent-required" />
+   *
+   * Then nothing is sent until the visitor chooses Accept here; undecided or
+   * declined, nothing is sent at all. This card needs no change. Do change the
+   * privacy policy's "Analytics" item to say they are off until the visitor
+   * accepts. `heysegment sites analytics guide` explains both modes.
+   */
+  type Choice = "accepted" | "declined";
+
+  const KEY = "cookie-consent";
+  const notice = document.getElementById("cookie-notice");
+  const current = notice?.querySelector<HTMLElement>("[data-cookie-current]");
+
+  const isChoice = (value: unknown): value is Choice => value === "accepted" || value === "declined";
+
+  // Storage can be unavailable (private mode, blocked site data): then the
+  // card simply shows on each visit and the choice lasts for the page.
+  const stored = (): Choice | null => {
+    try {
+      const value = localStorage.getItem(KEY);
+      return isChoice(value) ? value : null;
+    } catch {
+      return null;
+    }
+  };
+
+  if (notice) {
+    const root = document.documentElement;
+    // Where focus goes back to once the card closes: the link that opened it,
+    // else the last thing focused on the page before the card.
+    let returnTo: HTMLElement | null = null;
+    let lastOutside: HTMLElement | null = null;
+    document.addEventListener("focusin", (event) => {
+      if (event.target instanceof HTMLElement && !notice.contains(event.target)) lastOutside = event.target;
+    });
+
+    // How much of the bottom of the screen the card covers, for global.css's
+    // scroll-padding-bottom; cleared when it closes.
+    const keepClear = () => {
+      if (notice.hidden) return root.style.removeProperty("--cookie-notice-space");
+      root.style.setProperty("--cookie-notice-space", `${Math.ceil(window.innerHeight - notice.getBoundingClientRect().top) + 16}px`);
+    };
+    new ResizeObserver(keepClear).observe(notice);
+    window.addEventListener("resize", keepClear);
+
+    const show = () => {
+      notice.hidden = false;
+      keepClear();
+    };
+
+    const close = () => {
+      const hadFocus = notice.contains(document.activeElement);
+      notice.hidden = true;
+      keepClear();
+      if (hadFocus) {
+        const back = returnTo ?? (lastOutside?.isConnected ? lastOutside : null) ?? document.getElementById("main-content");
+        back?.focus({ preventScroll: true });
+      }
+      returnTo = null;
+    };
+
+    const open = (opener: HTMLElement) => {
+      const choice = stored();
+      if (current) {
+        current.textContent = choice === null ? "" : `You ${choice} analytics cookies. You can change that here.`;
+        current.hidden = choice === null;
+      }
+      returnTo = opener;
+      show();
+      notice.querySelector<HTMLElement>("[data-cookie-choice]")?.focus();
+    };
+
+    for (const opener of document.querySelectorAll<HTMLElement>("[data-cookie-preferences]")) {
+      opener.hidden = false;
+      opener.addEventListener("click", () => open(opener));
+    }
+
+    if (stored() === null) show();
+
+    notice.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const choice = target.closest<HTMLElement>("[data-cookie-choice]")?.dataset.cookieChoice;
+      if (!isChoice(choice)) return;
+      // Remembered for every later page (the contract above).
+      try {
+        localStorage.setItem(KEY, choice);
+      } catch {
+        // Not remembered; the choice still applies to this page.
+      }
+      close();
+      // Tell the analytics now, on this page (the contract above).
+      window.dispatchEvent(new CustomEvent("cookie-consent", { detail: choice }));
+    });
+
+    // Escape hides the card for this page without choosing, unless focus is
+    // in the nav (Escape there closes a dropdown) or in the open menu.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || notice.hidden) return;
+      const at = document.activeElement;
+      if (at instanceof HTMLElement && !notice.contains(at) && at.closest("header, [role='dialog']")) return;
+      close();
+    });
+  }
+</script>

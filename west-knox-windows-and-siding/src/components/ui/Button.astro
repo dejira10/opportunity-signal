@@ -1,0 +1,58 @@
+---
+/**
+ * Button — every button on the site, a link or a real button, one recipe.
+ *
+ *   call     the yellow. Phone calls only.
+ *   quote    the blue. Opens the quiz, sends a form.
+ *   ghost    glass, for the second action on a dark band
+ *   outline  a hairline, for the second action on a light band
+ *   light    white, on a dark band
+ *
+ * `quiz` makes it open the quote pop up; pass a service or a town to answer
+ * that question ahead of time.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  href?: string;
+  variant?: "call" | "quote" | "ghost" | "outline" | "light";
+  size?: "sm" | "md" | "lg";
+  icon?: string;
+  iconRight?: string;
+  class?: string;
+  type?: "button" | "submit";
+  external?: boolean;
+  quiz?: { from: string; service?: string; town?: string };
+  "aria-label"?: string;
+}
+const { href, variant = "quote", size = "md", icon, iconRight, class: className, type = "button", external = false, quiz, "aria-label": ariaLabel } = Astro.props;
+
+const SIZE = {
+  sm: "min-h-11 gap-2 px-4 py-2 text-sm",
+  md: "min-h-12 gap-2 px-6 py-3 text-base",
+  lg: "min-h-14 gap-2.5 px-7 py-3.5 text-lg",
+}[size];
+const VARIANT = {
+  call: "bg-accent text-accent-foreground shadow-md shadow-foreground/15 hover:bg-accent/85",
+  quote: "bg-primary text-primary-foreground shadow-md shadow-foreground/15 hover:bg-primary/90",
+  ghost: "bg-background/10 text-background ring-1 ring-inset ring-background/25 hover:bg-background/20",
+  outline: "bg-card text-foreground ring-1 ring-inset ring-foreground/20 hover:bg-muted",
+  light: "bg-card text-foreground hover:bg-muted",
+}[variant];
+const classes = ["inline-flex items-center justify-center rounded-full text-center font-semibold whitespace-nowrap transition-colors", SIZE, VARIANT, className];
+const quizAttrs = quiz === undefined ? {} : { "data-quiz-open": "", "data-quiz-from": quiz.from, "data-quiz-service": quiz.service, "data-quiz-area": quiz.town, "aria-haspopup": "dialog" as const };
+---
+
+{href !== undefined ? (
+  <a href={href} class:list={classes} aria-label={ariaLabel} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>
+    {icon && <Icon name={icon} class="size-5" stroke={2} />}
+    <slot />
+    {iconRight && <Icon name={iconRight} class="size-4" stroke={2} />}
+  </a>
+) : (
+  <button type={type} class:list={classes} aria-label={ariaLabel} {...quizAttrs}>
+    {icon && <Icon name={icon} class="size-5" stroke={2} />}
+    <slot />
+    {iconRight && <Icon name={iconRight} class="size-4" stroke={2} />}
+  </button>
+)}

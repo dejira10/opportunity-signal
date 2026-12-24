@@ -1,0 +1,52 @@
+---
+/**
+ * LocalBusinessSchema — the JSON-LD every page carries: who the business is,
+ * where, when it is open and what it does. Built from `business.ts`, so it is
+ * never out of step with the page. The Google rating is left out: a business
+ * may not mark up reviews from another site as its own.
+ */
+import { business } from "@/data/business";
+
+interface Props {
+  /** The site's public origin. */
+  siteUrl: URL;
+  /** The default social image, absolute. */
+  image: string;
+}
+
+const { siteUrl, image } = Astro.props;
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "HomeAndConstructionBusiness",
+  "@id": new URL("/#business", siteUrl).href,
+  name: business.name,
+  url: siteUrl.href,
+  image,
+  logo: business.seo.icon,
+  telephone: business.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: business.address.street,
+    addressLocality: business.address.city,
+    addressRegion: business.address.state,
+    postalCode: business.address.zip,
+    addressCountry: "US",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: business.geo.latitude, longitude: business.geo.longitude },
+  hasMap: business.google.readUrl,
+  openingHoursSpecification: business.hours
+    .filter((slot) => slot.opens !== null)
+    .map((slot) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: slot.days.map((day) => DAYS[day]),
+      opens: slot.opens,
+      closes: slot.closes,
+    })),
+  employee: { "@type": "Person", name: business.owner.name, jobTitle: business.owner.title },
+  areaServed: business.towns.map((town) => ({ "@type": "City", name: `${town.name}, TN` })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

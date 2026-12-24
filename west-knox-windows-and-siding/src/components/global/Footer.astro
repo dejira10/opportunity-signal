@@ -1,0 +1,103 @@
+---
+/**
+ * Footer — a "Find us" strip, then who we are, the page's sections, the
+ * services, the hours and the towns. Bottom padding leaves room for the
+ * phone's Call and Quote bar.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import { business, logo } from "@/data/business";
+import { phoneHref } from "@/lib/contact";
+
+const nav = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/#services" },
+  { label: "Warranty", href: "/#warranty" },
+  { label: "About", href: "/#about" },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "Service area", href: "/#service-area" },
+  { label: "Questions", href: "/#faq" },
+];
+const link = "inline-flex min-h-8 items-center text-left text-background/80 transition-colors hover:text-background";
+const title = "text-xs font-semibold uppercase tracking-[0.18em] text-ring";
+const year = new Date().getFullYear();
+---
+
+<footer data-site-footer class="bg-foreground text-background">
+  <div class="mx-auto max-w-7xl px-5 pb-28 pt-14 sm:px-8 lg:pb-10 lg:pt-16">
+    <div class="glass overflow-hidden rounded-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-x-12 gap-y-5 p-6 sm:p-8">
+        <div>
+          <p class={title}>Find us</p>
+          <p class="mt-2 font-heading text-xl font-bold tracking-tight sm:text-2xl">{business.address.street}</p>
+          <p class="text-background/80">{business.address.city}, {business.address.state} {business.address.zip}</p>
+        </div>
+        <p class="max-w-xs text-background/80">The showroom is open by appointment. Call first and we will meet you there.</p>
+        <Button href={business.google.directionsUrl} external variant="ghost" icon="pin" class="max-sm:w-full">Get directions</Button>
+      </div>
+      <div data-google-map class="relative hidden h-72 bg-muted"></div>
+    </div>
+
+    <div class="mt-14 grid grid-cols-[0.8fr_1.2fr] gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-[1.4fr_0.8fr_1.3fr_1fr_1.6fr] lg:gap-x-8">
+      <div class="col-span-full lg:col-span-1">
+        <span class="inline-block rounded-xl bg-card px-3 py-2">
+          <img src={logo.src} alt={business.name} width={logo.width} height={logo.height} loading="lazy" class="h-11 w-auto" />
+        </span>
+        <p class="mt-4 max-w-xs text-background/80">Family owned. Windows, siding, gutters and doors for Knoxville homes.</p>
+        <a href={phoneHref} class="mt-4 inline-flex min-h-11 items-center gap-2 text-lg font-semibold hover:underline"><Icon name="phone" class="size-5 text-ring" stroke={2} />{business.phone}</a>
+      </div>
+      <nav aria-label="Footer">
+        <h2 class={title}>Navigation</h2>
+        <ul role="list" class="mt-4 space-y-1">{nav.map((l) => <li><a href={l.href} class={link}>{l.label}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2 class={title}>Services</h2>
+        <ul role="list" class="mt-4 space-y-1">{business.services.map((s) => <li><a href={`/#service-${s.slug}`} class={link}>{s.name}</a></li>)}</ul>
+      </div>
+      <div class="max-sm:col-span-full">
+        <h2 class={title}>Hours</h2>
+        <dl class="mt-4 space-y-3 max-sm:flex max-sm:flex-wrap max-sm:gap-x-6 max-sm:gap-y-3 max-sm:space-y-0">
+          {business.hours.map((slot) => <div><dt class="text-background/80">{slot.label}</dt><dd class="font-semibold">{slot.text}</dd></div>)}
+        </dl>
+      </div>
+      <div class="col-span-full lg:col-span-1">
+        <h2 class={title}>Service areas</h2>
+        <ul role="list" class="mt-4 grid grid-cols-2 gap-x-4 sm:max-lg:grid-cols-4">
+          {business.towns.map((town) => (
+            <li><button type="button" class={link} data-quiz-open data-quiz-area={town.name} data-quiz-from={`Footer, ${town.name}`} aria-haspopup="dialog">{town.name}</button></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-background/15 pt-6 text-sm text-background/80">
+      <p class="mr-auto">© {year} {business.name}</p>
+      <a href="/privacy-policy" class={link}>Privacy Policy</a>
+      <a href="/terms-and-conditions" class={link}>Terms</a>
+      <button type="button" data-cookie-preferences hidden class={link}>Cookie preferences</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // The live Google map shows once the business is linked to the site; until then the address stands alone.
+  import { googleMap } from "@/heysegment/client";
+  const spot = document.querySelector<HTMLElement>("[data-google-map]");
+  if (spot) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void googleMap.get().then((result) => {
+        if (!result.ok || result.data.status !== "connected") return;
+        const frame = document.createElement("iframe");
+        frame.src = result.data.embedUrl;
+        frame.title = "Map to West Knox Windows and Siding";
+        frame.loading = "lazy";
+        frame.className = "absolute inset-0 size-full border-0";
+        spot.replaceChildren(frame);
+        spot.classList.remove("hidden");
+      });
+    }, { rootMargin: "600px" });
+    observer.observe(spot.parentElement ?? spot);
+  }
+</script>

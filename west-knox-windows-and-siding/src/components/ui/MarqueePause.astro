@@ -1,0 +1,55 @@
+---
+/**
+ * MarqueePause — the button that stops a marquee (AreaMarquee). Anything that moves on its own for more than five seconds
+ * needs a way to pause it (WCAG 2.2.2); pausing on hover does not count,
+ * because a keyboard or screen reader user never hovers.
+ *
+ * Place it inside the marquee's group element, which carries
+ * `data-marquee`. Pressing it toggles `data-paused` on that group (the
+ * marquee's own CSS pauses the track on it) and `aria-pressed` on the button.
+ * Its label stays "Pause …": a toggle button says what it does when pressed,
+ * and `aria-pressed` says whether it is.
+ *
+ * Hidden under `prefers-reduced-motion`, where the marquee does not move.
+ */
+interface Props {
+  /** What moves, for the label: "Pause the services slider". */
+  label: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-marquee-pause
+  aria-pressed="false"
+  aria-label={`Pause the ${label}`}
+  class:list={[
+    "z-20 size-9 inline-flex items-center justify-center rounded-full bg-card text-foreground ring-1 ring-border shadow-md hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:hidden",
+    className,
+  ]}
+>
+  <svg data-icon="pause" class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+  </svg>
+  <svg data-icon="play" class="size-4 hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+  </svg>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-marquee-pause]")) {
+    const group = button.closest<HTMLElement>("[data-marquee]");
+    const pauseIcon = button.querySelector<SVGElement>('[data-icon="pause"]');
+    const playIcon = button.querySelector<SVGElement>('[data-icon="play"]');
+    button.addEventListener("click", () => {
+      const paused = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(paused));
+      group?.toggleAttribute("data-paused", paused);
+      pauseIcon?.classList.toggle("hidden", paused);
+      playIcon?.classList.toggle("hidden", !paused);
+    });
+  }
+</script>

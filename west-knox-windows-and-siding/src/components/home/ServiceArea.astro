@@ -1,0 +1,147 @@
+---
+/**
+ * ServiceArea — a drawn map: the showroom, the main roads running out from
+ * it and every town as a stop, placed from real coordinates. The roads draw
+ * themselves in once the map is on screen. Town chips and cards open the
+ * quiz with the town filled in.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business, photos } from "@/data/business";
+import { reveal, stagger } from "@/lib/reveal";
+
+const W = 1000;
+const H = 600;
+const x = (lon: number) => Math.round(((lon + 84.79) / 1.33) * W);
+const y = (lat: number) => Math.round(((36.17 - lat) / 0.645) * H);
+const line = (...points: [number, number][]) => points.map(([lat, lon], i) => `${i === 0 ? "M" : "L"}${x(lon)} ${y(lat)}`).join("");
+
+const home: [number, number] = [business.geo.latitude, business.geo.longitude];
+const junction: [number, number] = [35.952, -83.972];
+const west: [number, number] = [35.921, -84.09];
+const split: [number, number] = [35.852, -84.245];
+const roads = [
+  { d: line(home, [36.0317, -84.028], [36.09, -84.1], [36.1034, -84.1319]), delay: 0 },
+  { d: line(home, [36.05, -83.96], [36.0776, -83.9277]), delay: 0 },
+  { d: line(home, [35.985, -83.975], junction, [35.9606, -83.9207], [35.958, -83.8], [35.974, -83.631], [35.8681, -83.5618]), delay: 0 },
+  { d: line(junction, west, [35.8845, -84.1535], split, [35.8809, -84.5085], [35.8656, -84.6849]), delay: 500 },
+  { d: line(split, [35.7973, -84.256], [35.7329, -84.3338], [35.6015, -84.4613]), delay: 1300 },
+  { d: line(west, [35.975, -84.12], [36.0104, -84.2696]), delay: 900 },
+  { d: line([35.9606, -83.9207], [35.7895, -83.9738], [35.7565, -83.9705]), delay: 700 },
+  { d: line([35.9606, -83.9207], [35.8903, -83.7246], [35.8681, -83.5618]), delay: 700 },
+];
+// Which side of its stop a label sits on; `major` ones stay on a phone.
+const place: Record<string, { dx: number; dy: number; anchor: "start" | "middle" | "end"; major?: boolean }> = {
+  Knoxville: { dx: 16, dy: -20, anchor: "start" },
+  Farragut: { dx: 48, dy: 40, anchor: "middle", major: true },
+  Powell: { dx: -14, dy: -4, anchor: "end" },
+  "Halls Crossroads": { dx: 14, dy: -4, anchor: "start" },
+  Karns: { dx: -14, dy: 14, anchor: "end" },
+  "Oak Ridge": { dx: -14, dy: 6, anchor: "end", major: true },
+  Clinton: { dx: -14, dy: 0, anchor: "end", major: true },
+  Maryville: { dx: 14, dy: 14, anchor: "start", major: true },
+  Alcoa: { dx: 14, dy: 0, anchor: "start" },
+  Seymour: { dx: 0, dy: 32, anchor: "middle" },
+  Sevierville: { dx: 40, dy: 36, anchor: "end", major: true },
+  Kodak: { dx: 14, dy: -4, anchor: "start" },
+  "Lenoir City": { dx: 14, dy: 10, anchor: "start" },
+  Loudon: { dx: 14, dy: 12, anchor: "start", major: true },
+  Sweetwater: { dx: 14, dy: 8, anchor: "start", major: true },
+  Kingston: { dx: 0, dy: 38, anchor: "middle", major: true },
+  Rockwood: { dx: 4, dy: -26, anchor: "middle" },
+};
+
+const cards = [
+  { town: "Knoxville", photo: photos.blueShutters, text: "Don and Suzanne had 25 windows changed. The whole job took two days." },
+  { town: "Farragut", photo: photos.whiteBrick, text: "Alan and Tammy picked windows that are white inside and tan outside." },
+];
+---
+
+<section id="service-area" class="bg-foreground py-20 text-background sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+      <div>
+        <SectionIntro dark label="Service area" size="small">From our Knoxville showroom to <em>your front door.</em></SectionIntro>
+        <p class="mt-5 text-lg leading-relaxed text-background/80">We work in Knoxville and {business.towns.length - 1} towns around it. Tap yours to start a free quote.</p>
+        <ul role="list" class="mt-6 flex flex-wrap gap-2">
+          {business.towns.map((town) => (
+            <li><button type="button" data-quiz-open data-quiz-area={town.name} data-quiz-from={`Town chip, ${town.name}`} aria-haspopup="dialog" class="glass min-h-11 rounded-full px-4 text-sm font-medium transition-colors hover:bg-background/20">{town.name}</button></li>
+          ))}
+        </ul>
+      </div>
+
+      <div data-map class="map glass rounded-2xl p-3 sm:p-5" {...reveal()}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Drawn map of our service area. Roads run from the showroom in northwest Knoxville out to each town we serve." class="h-auto w-full">
+          <g fill="none" class="stroke-background/10" stroke-width="2" stroke-dasharray="3 9">
+            {[130, 290, 450].map((r) => <circle cx={x(home[1])} cy={y(home[0])} r={r} />)}
+          </g>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            {roads.map((road) => <path d={road.d} class="stroke-background/15" stroke-width="7" />)}
+            {roads.map((road) => <path d={road.d} pathLength="1" class="road stroke-ring" stroke-width="3" style={`--road-delay:${road.delay}ms`} />)}
+          </g>
+          {business.towns.map((town) => {
+            const p = place[town.name];
+            return p && (
+              <g>
+                <circle cx={x(town.lon)} cy={y(town.lat)} r="8" class="fill-foreground stroke-background" stroke-width="3.5" />
+                <text x={x(town.lon) + p.dx} y={y(town.lat) + p.dy + 6} text-anchor={p.anchor} class:list={["map-label fill-background font-medium", !p.major && "max-sm:hidden"]}>{town.name}</text>
+              </g>
+            );
+          })}
+          <circle cx={x(home[1])} cy={y(home[0])} r="24" class="fill-background/15" />
+          <circle cx={x(home[1])} cy={y(home[0])} r="13" class="fill-background" />
+          <circle cx={x(home[1])} cy={y(home[0])} r="6" class="fill-primary" />
+          <text x={x(home[1]) + 34} y={y(home[0]) + 4} class="map-label fill-ring font-bold">Our showroom</text>
+        </svg>
+      </div>
+    </div>
+
+    <ul role="list" class="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+      {cards.map((card, i) => (
+        <li {...stagger(i)}>
+          <article class="glass flex h-full flex-col overflow-hidden rounded-2xl">
+            <img src={card.photo.src} alt={card.photo.alt} width={card.photo.width} height={card.photo.height} loading="lazy" class="aspect-[16/9] w-full object-cover" />
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="flex items-center gap-2 text-xl font-bold tracking-tight"><Icon name="pin" class="size-5 text-ring" />{card.town}</h3>
+              <p class="mt-2 flex-1 text-background/80">{card.text}</p>
+              <Button variant="ghost" size="sm" quiz={{ from: `Town card, ${card.town}`, town: card.town }} aria-label={`Get a free quote in ${card.town}`} class="mt-5 self-start">Get a free quote</Button>
+            </div>
+          </article>
+        </li>
+      ))}
+      <li class="sm:col-span-2 lg:col-span-1" {...stagger(2)}>
+        <article class="glass flex h-full flex-col rounded-2xl p-6 sm:p-7">
+          <h3 class="flex items-center gap-2 text-xl font-bold tracking-tight"><Icon name="pin" class="size-5 text-ring" />Loudon</h3>
+          <blockquote class="mt-5 font-heading text-2xl font-bold leading-snug tracking-tight">“I can highly recommend West Knox Windows and Siding to anyone. You cannot do better.”</blockquote>
+          <p class="mt-4 flex-1 text-background/80">David Tietz, new screen room, 2018</p>
+          <Button variant="ghost" size="sm" quiz={{ from: "Town card, Loudon", town: "Loudon" }} aria-label="Get a free quote in Loudon" class="mt-5 self-start">Get a free quote</Button>
+        </article>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .map-label { font-size: 21px; }
+  .road {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1500ms cubic-bezier(0.4, 0, 0.2, 1) var(--road-delay, 0ms);
+  }
+  .map[data-drawn] .road { stroke-dashoffset: 0; }
+  @media (width < 40rem) { .map-label { font-size: 37px; } }
+  @media (prefers-reduced-motion: reduce) { .road { transition: none; stroke-dashoffset: 0; } }
+</style>
+
+<script>
+  const map = document.querySelector<HTMLElement>("[data-map]");
+  if (map) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      map.setAttribute("data-drawn", "");
+      observer.disconnect();
+    }, { threshold: 0.35 });
+    observer.observe(map);
+  }
+</script>

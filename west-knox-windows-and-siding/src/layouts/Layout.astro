@@ -1,0 +1,101 @@
+---
+/**
+ * Layout — the document every page renders into: fonts, a complete <head>,
+ * the header, the page, the footer, the quote pop up, the cookie notice.
+ *
+ * Metadata comes in three layers. `business.seo` is the site's defaults; a
+ * page passes `seo={{ … }}` for only what differs (a title, a description,
+ * an image, `noindex`); and anything with no field of its own goes in the
+ * `head` slot (a page's own JSON-LD, an extra meta tag). Every page therefore
+ * has a full set of title, description, canonical, Open Graph and Twitter
+ * tags, and the LocalBusiness schema, without naming them.
+ *
+ * Absolute URLs (canonical, og:url, images, schema) are built on `Astro.site`:
+ * the platform's placeholder address in a build (set by `@heysegment/astro`,
+ * replaced with the real host as each page is served), the dev server locally.
+ */
+import { Font } from "astro:assets";
+import "@/styles/global.css";
+import Header from "@/components/global/Header.astro";
+import MobileBar from "@/components/global/MobileBar.astro";
+import QuizDialog from "@/components/quiz/QuizDialog.astro";
+import Footer from "@/components/global/Footer.astro";
+import CookieNotice from "@/components/global/CookieNotice.astro";
+import LocalBusinessSchema from "@/components/global/LocalBusinessSchema.astro";
+import { business } from "@/data/business";
+import { type PageSeo, resolveSeo } from "@/lib/seo";
+import { themeColor } from "@/lib/theme-color";
+
+interface Props {
+  seo?: PageSeo;
+}
+
+const { seo = {} } = Astro.props;
+
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const meta = resolveSeo(business.seo, seo, Astro.url, siteUrl);
+---
+
+<!doctype html>
+<html lang={meta.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Heysegment's analytics measure every visitor unless they decline in the
+        cookie notice. To measure no one until they accept, add here:
+        <meta name="heysegment:analytics" content="consent-required" />
+        (src/components/global/CookieNotice.astro says what changes with it). */}
+    <link rel="icon" href={business.seo.icon} />
+    {themeColor !== undefined && <meta name="theme-color" content={themeColor} />}
+    <meta name="generator" content={Astro.generator} />
+    <Font cssVariable="--font-provider-body" preload />
+    <Font cssVariable="--font-provider-heading" preload />
+
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    {meta.robots && <meta name="robots" content={meta.robots} />}
+    <link rel="canonical" href={meta.canonical} />
+
+    <meta property="og:type" content={meta.type} />
+    <meta property="og:site_name" content={meta.siteName} />
+    <meta property="og:locale" content={meta.locale} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.canonical} />
+    <meta property="og:image" content={meta.image} />
+    {meta.imageAlt && <meta property="og:image:alt" content={meta.imageAlt} />}
+
+    <meta name="twitter:card" content={meta.twitterCard} />
+    {meta.twitterSite && <meta name="twitter:site" content={meta.twitterSite} />}
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={meta.image} />
+
+    <LocalBusinessSchema siteUrl={siteUrl} image={meta.image} />
+
+    {/* A page's own additions: its JSON-LD, a meta tag with no field of its own. */}
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    {/* The cookie card goes right after the skip link (Header's slot), not at the
+        end of the page: a keyboard user reaches it within the first few Tabs.
+        It is fixed, so where it sits in the markup does not move it on screen. */}
+    <Header>
+      <CookieNotice />
+    </Header>
+    {/* No padding here: a page's first band runs up behind the floating
+        header and leaves its own clearance for it. */}
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <QuizDialog />
+
+    {/* Universal scroll-reveal observer, watches every [data-reveal]
+        element and animates it in when scrolled into view. */}
+    <script>
+      import "@/scripts/scroll-reveal.ts";
+    </script>
+  </body>
+</html>
