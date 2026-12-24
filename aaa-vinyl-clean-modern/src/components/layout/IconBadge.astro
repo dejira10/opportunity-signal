@@ -1,0 +1,30 @@
+---
+/**
+ * IconBadge — a rounded tile holding an icon or a short label (initials, a
+ * step number). Three sizes and three color treatments; the content is the
+ * slot, so any SVG or text fits. `shape="round"` for a disc (a reviewer's
+ * initials or photo).
+ */
+interface Props {
+  size?: "sm" | "md" | "lg";
+  /** accent: pale sage tile, deep sage icon. brand: the maroon. inverse: a white tile on a dark band. */
+  tone?: "accent" | "brand" | "inverse";
+  shape?: "tile" | "round";
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { size = "md", tone = "accent", shape = "tile", class: className, ...rest } = Astro.props;
+
+const SIZE = { sm: "size-10", md: "size-12", lg: "size-16" }[size];
+const TONE = {
+  accent: "bg-accent text-accent-foreground",
+  brand: "bg-primary text-primary-foreground",
+  inverse: "bg-card text-accent-foreground",
+}[tone];
+const SHAPE = shape === "round" ? "rounded-full" : { sm: "rounded-lg", md: "rounded-xl", lg: "rounded-2xl" }[size];
+---
+
+<span class:list={["inline-grid shrink-0 place-items-center", SIZE, TONE, SHAPE, className]} {...rest}>
+  <slot />
+</span>

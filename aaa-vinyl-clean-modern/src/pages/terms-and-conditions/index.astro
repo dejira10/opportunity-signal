@@ -1,0 +1,62 @@
+---
+/** Terms and Conditions for using the website. The terms of a job are in the customer's own agreement with the business. */
+import Layout from "@/layouts/Layout.astro";
+import LegalDocument from "@/components/legal/LegalDocument.astro";
+import { business } from "@/data/business";
+
+const sections = [
+  {
+    heading: "Using this website",
+    body: "This website tells you about our work and gives you a way to reach us. You may use it for that. Please do not misuse it, try to break it, or send us information that is not true.",
+  },
+  {
+    heading: "Quotes and estimates",
+    body: [
+      "Asking for a quote on this website is free and does not commit you to anything. It is a request, not a contract.",
+      "The price of a job depends on your home and what you choose. It is final only when we have looked at the job and agreed on it with you.",
+    ],
+  },
+  {
+    heading: "Special offers",
+    body: "Offers shown on this website can change or end. Ask us for the current details before you order.",
+  },
+  {
+    heading: "Your job with us",
+    body: "The details of your job, such as the products, the price, the schedule and any warranty, are set out in your own agreement with us. If that agreement and this page say different things, your agreement comes first.",
+  },
+  {
+    heading: "Text messages",
+    body: [
+      `Text messages are optional. If you tick the box on our quote form, you agree that ${business.name} may text you about your quote, your appointment and your job. Ticking the box is never required to get a quote or to buy from us.`,
+      "Message frequency varies. Message and data rates may apply. Reply STOP to stop the messages at any time, or reply HELP for help. You can also call us.",
+      "We never sell your mobile number or your consent to get texts, and we never share them with anyone for marketing.",
+    ],
+  },
+  {
+    heading: "What is on this website",
+    body: "We work to keep this website correct and up to date, but we can't promise that every detail is always right. The photos and words here belong to us or are used with permission. Please ask before you copy them. Brand names belong to their owners.",
+  },
+  {
+    heading: "Links to other websites",
+    body: "Some links go to websites we do not run, such as Google and Facebook. We are not responsible for what is on them.",
+  },
+  {
+    heading: "The law that applies",
+    body: "These terms follow the laws of the State of Alabama.",
+  },
+  {
+    heading: "Contact us",
+    body: `If you have a question about these terms, email ${business.email} or call ${business.phone}.`,
+  },
+];
+---
+
+<Layout seo={{ title: "Terms and Conditions", description: `The terms for using the ${business.name} website, asking for a quote and getting text messages.`, noindex: true }}>
+  <LegalDocument
+    title="Terms and Conditions"
+    href="/terms-and-conditions"
+    lastUpdated="December 24, 2026"
+    intro={`These are the terms for using the ${business.name} website. By using it, you agree to them.`}
+    sections={sections}
+  />
+</Layout>

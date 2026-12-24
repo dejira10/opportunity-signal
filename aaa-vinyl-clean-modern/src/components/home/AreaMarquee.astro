@@ -1,0 +1,59 @@
+---
+/**
+ * AreaMarquee — a slow, endless line of the towns the business serves, just
+ * under the hero, set in the italic display face: the place names people
+ * search for. Pauses on hover, and with its button (WCAG 2.2.2: anything that
+ * moves on its own for more than five seconds needs one). Still and wrapped
+ * under `prefers-reduced-motion`.
+ */
+import { towns } from "@/data/business";
+import MarqueePause from "@/components/ui/MarqueePause.astro";
+
+interface Props {
+  areas?: readonly string[];
+}
+
+const { areas = towns } = Astro.props;
+---
+
+<section class="relative overflow-hidden border-b border-border bg-background py-5" aria-label="Towns we serve" data-marquee>
+  <div class="marquee-track flex w-max items-center motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:justify-center">
+    {[0, 1].map((copy) => (
+      <ul
+        class:list={[
+          "flex shrink-0 items-center gap-8 pr-8 motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-x-5 motion-reduce:gap-y-1 motion-reduce:px-6",
+          copy === 1 && "motion-reduce:hidden",
+        ]}
+        role="list"
+        aria-hidden={copy === 1 ? "true" : undefined}
+      >
+        {areas.map((area) => (
+          <li class="flex items-center gap-8 whitespace-nowrap font-heading text-xl italic text-foreground/70 motion-reduce:gap-3 motion-reduce:text-lg sm:text-2xl">
+            {area}
+            <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-transparent" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-background via-background/90 to-transparent" aria-hidden="true"></div>
+  <MarqueePause label="list of towns" class="absolute right-4 top-1/2 -translate-y-1/2" />
+</section>
+
+<style>
+  .marquee-track {
+    animation: marquee 70s linear infinite;
+  }
+  [data-marquee]:hover .marquee-track,
+  [data-marquee][data-paused] .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+  }
+</style>

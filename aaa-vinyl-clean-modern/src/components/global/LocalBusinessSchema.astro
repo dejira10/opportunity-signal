@@ -1,0 +1,46 @@
+---
+/**
+ * LocalBusinessSchema — the JSON-LD every page carries: who the business is,
+ * where, how to reach it, and where else it lives online. Built from
+ * `business.ts`, so it is never out of step with the page.
+ */
+import { business, towns } from "@/data/business";
+
+interface Props {
+  /** The site's public origin. */
+  siteUrl: URL;
+  /** The default social image, absolute. */
+  image: string;
+}
+
+const { siteUrl, image } = Astro.props;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${siteUrl.href}#business`,
+  name: business.name,
+  description: business.tagline,
+  foundingDate: String(business.founded),
+  openingHours: "Mo-Sa 08:00-18:00",
+  paymentAccepted: "American Express, Cash, Check, MasterCard, Visa",
+  url: siteUrl.href,
+  image,
+  telephone: business.phone,
+  email: business.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: business.address.street,
+    addressLocality: business.address.city,
+    addressRegion: business.address.state,
+    postalCode: business.address.zip,
+  },
+  ...(business.seo.geo === null
+    ? {}
+    : { geo: { "@type": "GeoCoordinates", latitude: business.seo.geo.latitude, longitude: business.seo.geo.longitude } }),
+  areaServed: towns.map((name) => ({ "@type": "City", name: `${name}, AL` })),
+  sameAs: business.socialPlatforms.map((platform) => platform.href),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

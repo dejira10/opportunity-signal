@@ -1,0 +1,45 @@
+---
+/** FeatureBand — one of their jobs, full bleed, behind the two promises they make in their own words. */
+import { photos } from "@/data/photos";
+import { business } from "@/data/business";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal } from "@/lib/reveal";
+
+const points = ["Our own installers", "Licensed and insured", "Free estimates", "Fair prices"];
+---
+
+<section class="relative isolate overflow-hidden bg-foreground text-background">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.feature.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/95 via-foreground/75 to-foreground/15" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-foreground/60 sm:hidden" aria-hidden="true"></div>
+
+  <Container class="flex min-h-[36rem] items-center py-20 lg:min-h-[40rem]">
+    <div class="max-w-xl" {...reveal({ from: "left" })}>
+      <SectionHeader
+        eyebrow="Our promise"
+        heading="We never sub it out."
+        accent="We never cut corners."
+        lead={`That has been the deal since ${business.founded}. The crew that shows up works for us, and we stay on the job until it is done.`}
+        align="left"
+        tone="dark"
+        size="display"
+        gap="none"
+      />
+      <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
+        {points.map((point) => (
+          <li class="flex items-center gap-3 rounded-xl bg-background/10 px-4 py-3 text-sm font-semibold ring-1 ring-background/15 backdrop-blur-sm">
+            <Icon name="check" class="size-5 text-accent" /> {point}
+          </li>
+        ))}
+      </ul>
+      <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <PillButton quote={{ from: "Promise band" }} variant="light" iconRight="arrow">{business.ctaLabel}</PillButton>
+        <a href="#about" class="inline-flex min-h-11 items-center text-sm font-semibold text-background/85 underline-offset-4 hover:text-background hover:underline">Meet the family</a>
+      </div>
+    </div>
+  </Container>
+</section>

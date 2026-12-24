@@ -1,0 +1,63 @@
+---
+/**
+ * ReviewCard — one customer review: the stars and Google's mark, the quote,
+ * then the reviewer's photo (or initials), name and an optional service tag.
+ * A Card underneath, so `as`, `elevation`, `hover` and `class` pass straight
+ * through (and `data-*` / `style`, for the reveal helpers).
+ *
+ * The `data-review-*` marks are where a live review is written in
+ * (`ReviewsWall`'s script copies a card and fills them), so a written review
+ * and a live one look the same.
+ */
+import Card from "@/components/layout/Card.astro";
+import IconBadge from "@/components/layout/IconBadge.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+
+interface Review {
+  name: string;
+  rating: number;
+  text: string;
+  /** A local service tag, e.g. "Pressure Washing in Surrey". */
+  subheading?: string;
+  /** The reviewer's photo, as Google shows it (the CLI's `business google reviews list` gives it). */
+  photoUrl?: string;
+}
+
+interface Props {
+  review: Review;
+  as?: "li" | "article" | "div";
+  elevation?: "none" | "sm" | "md" | "lg";
+  hover?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { review, as = "article", elevation = "sm", hover = false, class: className, ...rest } = Astro.props;
+
+const initials = review.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join("")
+  .toUpperCase()
+  .slice(0, 2);
+---
+
+<Card as={as} elevation={elevation} hover={hover} class:list={["flex flex-col", className]} {...rest}>
+  <div class="flex items-center justify-between">
+    <StarRating rating={review.rating} class="flex gap-0.5" starClass="size-4" />
+    <GoogleLogo class="size-5" />
+  </div>
+
+  <p class="mt-4 flex-1 text-[0.95rem]/relaxed text-foreground/85" data-review-text>&ldquo;{review.text}&rdquo;</p>
+
+  <footer class="mt-6 flex items-center gap-3 border-t border-border pt-5">
+    <IconBadge size="sm" shape="round" class="overflow-hidden text-sm font-bold" data-review-badge>
+      {review.photoUrl ? <img src={review.photoUrl} alt="" class="size-full object-cover" loading="lazy" /> : initials}
+    </IconBadge>
+    <div class="min-w-0">
+      <p class="truncate text-sm font-bold text-foreground" data-review-name>{review.name}</p>
+      {review.subheading && <p class="truncate text-xs text-muted-foreground">{review.subheading}</p>}
+    </div>
+  </footer>
+</Card>

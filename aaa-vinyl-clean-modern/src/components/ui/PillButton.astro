@@ -1,0 +1,67 @@
+---
+/**
+ * PillButton — every button-shaped control on the site, one recipe:
+ *
+ *   primary       the maroon, white text: the main action on a light band
+ *   light         limestone, maroon text: the main action on a dark band, a
+ *                 photo or the maroon header, where maroon would disappear
+ *   dark          the charcoal, light text: a strong second action
+ *   outline-fg    glass on a photo or dark band: the second action there
+ *   outline-text  a hairline on a light band: a quiet second action
+ *
+ * With `href` it is a link. With `quote` it is a button that opens the quote
+ * quiz, already answered with the service or town it is given; `from` names
+ * the button in the lead, so the business can see what people press.
+ */
+import Icon from "./Icon.astro";
+
+type Variant = "primary" | "light" | "dark" | "outline-fg" | "outline-text";
+type Size = "sm" | "md" | "lg";
+
+interface Props {
+  href?: string;
+  quote?: { from: string; service?: string; town?: string };
+  variant?: Variant;
+  size?: Size;
+  iconLeft?: string;
+  iconRight?: string;
+  class?: string;
+  target?: string;
+  rel?: string;
+}
+
+const { href, quote, variant = "primary", size = "lg", iconLeft, iconRight, class: className, target, rel } = Astro.props;
+
+const sizeClass: Record<Size, string> = {
+  sm: "gap-2 px-5 py-2.5 text-sm",
+  md: "gap-2 px-6 py-3.5 text-sm",
+  lg: "gap-2.5 px-7 py-4 text-base",
+};
+const variantClass: Record<Variant, string> = {
+  primary: "bg-primary text-primary-foreground shadow-lg shadow-foreground/10 hover:bg-primary/90",
+  light: "bg-background text-primary shadow-lg shadow-foreground/20 hover:bg-card",
+  dark: "bg-foreground text-background hover:bg-foreground/90",
+  "outline-fg": "bg-background/10 text-background ring-1 ring-background/30 backdrop-blur-sm hover:bg-background/20",
+  "outline-text": "text-foreground ring-1 ring-foreground/20 hover:bg-foreground hover:text-background",
+};
+const iconName = (name: string): string => (name === "arrow" ? "arrowRight" : name);
+const iconClass = size === "lg" ? "size-5" : "size-4";
+const Tag = quote ? "button" : "a";
+const attrs = quote
+  ? { type: "button" as const, "data-quote-open": "", "data-quote-from": quote.from, "data-quote-service": quote.service, "data-quote-town": quote.town }
+  : { href, target, rel };
+---
+
+<Tag
+  class:list={[
+    "inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full font-bold transition",
+    sizeClass[size],
+    variantClass[variant],
+    className,
+  ]}
+  {...attrs}
+>
+  {iconLeft && <Icon name={iconName(iconLeft)} class={iconClass} stroke={2} />}
+  <slot />
+  {iconRight && <Icon name={iconName(iconRight)} class={iconClass} stroke={2} />}
+</Tag>

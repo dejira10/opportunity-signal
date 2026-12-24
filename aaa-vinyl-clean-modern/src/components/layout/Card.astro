@@ -1,0 +1,40 @@
+---
+/**
+ * Card — a panel on a band. One recipe (generous radius, a hairline ring)
+ * with four knobs: its surface, how much padding, how much shadow, and
+ * whether it lifts on hover. Renders as a div unless told otherwise (`li`,
+ * `article`, `form`, `a`), and passes the rest through (`href`, `id`,
+ * `aria-*`, `data-*`, `slot`). A card that holds a photo uses `padding="none"`
+ * and lets the photo run to its edge (`overflow-hidden` is in the recipe).
+ */
+interface Props {
+  as?: "div" | "li" | "article" | "form" | "a";
+  /** card: white, on a page band. page: the page color, on a card band. */
+  surface?: "card" | "page";
+  padding?: "none" | "sm" | "md" | "lg";
+  elevation?: "none" | "sm" | "md" | "lg" | "xl";
+  /** Lifts and gains a long shadow on hover: for cards that are links. */
+  hover?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  as: Tag = "div",
+  surface = "card",
+  padding = "md",
+  elevation = "none",
+  hover = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const SURFACE = { card: "bg-card", page: "bg-background" }[surface];
+const PADDING = { none: "", sm: "p-5 sm:p-6", md: "p-6 sm:p-7", lg: "p-7 sm:p-10" }[padding];
+const ELEVATION = { none: "", sm: "shadow-sm", md: "shadow-md", lg: "shadow-xl", xl: "shadow-2xl" }[elevation];
+const HOVER = hover ? "transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:ring-foreground/10" : "";
+---
+
+<Tag class:list={[SURFACE, "overflow-hidden rounded-2xl text-foreground ring-1 ring-border", PADDING, ELEVATION, HOVER, className]} {...rest}>
+  <slot />
+</Tag>

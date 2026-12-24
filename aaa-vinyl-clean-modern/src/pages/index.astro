@@ -1,0 +1,63 @@
+---
+/**
+ * Home page: a photo-led composition. The bands alternate between the light
+ * page, white, and full-bleed photos of their work under a dark wash. The
+ * brands, the closer with the contact form and the footer come from Layout.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/home/Hero.astro";
+import AreaMarquee from "@/components/home/AreaMarquee.astro";
+import WelcomeIntro from "@/components/home/WelcomeIntro.astro";
+import ServiceCards from "@/components/home/ServiceCards.astro";
+import FeatureBand from "@/components/home/FeatureBand.astro";
+import WhatMakesUsDifferent from "@/components/home/WhatMakesUsDifferent.astro";
+import RecentWork from "@/components/home/RecentWork.astro";
+import ReviewsBand from "@/components/home/ReviewsBand.astro";
+import ProcessSteps from "@/components/home/ProcessSteps.astro";
+import TrustChecklist from "@/components/home/TrustChecklist.astro";
+import ServiceAreaMap from "@/components/home/ServiceAreaMap.astro";
+import FAQ from "@/components/home/FAQ.astro";
+import { business, services, towns } from "@/data/business";
+import { photos } from "@/data/photos";
+
+const siteUrl = (Astro.site ?? new URL(Astro.url.origin)).href;
+const provider = { "@type": "LocalBusiness", "@id": `${siteUrl}#business`, name: business.name };
+const schemas = [
+  ...services.map((service) => ({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.name,
+    serviceType: service.name,
+    description: service.description,
+    provider,
+    areaServed: towns.map((name) => ({ "@type": "City", name: `${name}, AL` })),
+  })),
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: business.faqs.map((q) => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: q.answer } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteUrl }],
+  },
+];
+---
+
+<Layout>
+  <link slot="head" rel="preload" as="image" href={photos.hero.src} fetchpriority="high" />
+  {schemas.map((schema) => <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+  <Hero />
+  <AreaMarquee />
+  <WelcomeIntro />
+  <ServiceCards />
+  <FeatureBand />
+  <WhatMakesUsDifferent />
+  <RecentWork />
+  <ReviewsBand />
+  <ProcessSteps />
+  <TrustChecklist />
+  <ServiceAreaMap />
+  <FAQ />
+</Layout>

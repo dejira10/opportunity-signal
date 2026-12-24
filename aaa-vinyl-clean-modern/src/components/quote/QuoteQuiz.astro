@@ -1,0 +1,189 @@
+---
+/**
+ * QuoteQuiz — the quote request, one question at a time. The hero shows it as
+ * its card and QuoteDialog shows the same one in the pop up, so there is one
+ * quiz, one submission (`quizLead`) and one thank you.
+ *
+ * Each answer is a button that moves on by itself. The last step takes the
+ * name, phone, email and an optional, unticked box for text messages. The
+ * behavior is in src/scripts/quote-quiz.ts.
+ *
+ * On a computer every step has to fit under the header without scrolling, so
+ * `short:` and `tiny:` (src/styles/global.css) tighten it on low windows.
+ */
+import { business, towns } from "@/data/business";
+import Icon from "@/components/ui/Icon.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import { phoneHref } from "@/lib/contact";
+
+interface Props {
+  /** Unique on the page: it prefixes every id. */
+  id: string;
+  /** The heading's level: the hero's is under the h1. */
+  popup?: boolean;
+}
+const { id, popup = false } = Astro.props;
+
+const steps = [
+  {
+    name: "service",
+    question: "What do you need done?",
+    options: ["Vinyl siding", "Replacement windows", "Siding and windows", "Patio, entry and storm doors", "Vinyl trim", "Not sure yet"],
+    grid: "grid-cols-1 sm:grid-cols-2",
+  },
+  {
+    name: "property",
+    question: "What kind of property is it?",
+    options: ["My own home", "A rental property", "A business", "A church or school"],
+    grid: "grid-cols-1 sm:grid-cols-2",
+  },
+  {
+    name: "timing",
+    question: "How soon do you want it done?",
+    options: ["As soon as possible", "In the next month or two", "Later this year", "Just getting a price"],
+    grid: "grid-cols-1 sm:grid-cols-2",
+  },
+  {
+    name: "town",
+    question: "Where is the property?",
+    options: [...towns, "Another town"],
+    grid: "grid-cols-2 lg:grid-cols-3",
+  },
+] as const;
+
+const total = steps.length + 1;
+const input =
+  "w-full rounded-xl bg-background px-4 py-3 text-base text-foreground ring-1 ring-border transition-shadow placeholder:text-muted-foreground aria-invalid:ring-2 aria-invalid:ring-primary short:py-2.5 tiny:py-2";
+const label = "mb-1.5 block text-sm font-semibold text-foreground tiny:mb-1";
+const error = "mt-1.5 text-sm font-medium text-primary";
+---
+
+<section
+  data-quiz
+  data-quiz-place={popup ? "popup" : "hero"}
+  data-quote-root={popup ? undefined : ""}
+  aria-labelledby={`${id}-title`}
+  class:list={[
+    "rounded-2xl bg-card text-left text-card-foreground",
+    popup ? "p-5 sm:p-7 short:p-6" : "p-5 shadow-2xl ring-1 ring-foreground/5 sm:p-7 short:p-6 tiny:p-5",
+  ]}
+>
+  <div data-quiz-main>
+    <div class:list={["flex items-start justify-between gap-4", popup && "pr-12"]}>
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-accent-foreground tiny:hidden">Free estimate</p>
+        <h2 id={`${id}-title`} class="mt-1.5 text-2xl leading-tight tracking-tight sm:text-[1.75rem] short:mt-1 short:text-2xl tiny:mt-0 tiny:text-xl">
+          Get a fast quote
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-quiz-back
+        hidden
+        class="-mr-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-bold text-foreground hover:bg-muted tiny:min-h-9"
+      >
+        <Icon name="arrowLeft" class="size-4" stroke={2} /> Back
+      </button>
+    </div>
+
+    <div class="mt-4 flex items-center gap-3 short:mt-3 tiny:mt-2">
+      <div
+        data-quiz-bar
+        role="progressbar"
+        aria-label="Quote progress"
+        aria-valuemin="1"
+        aria-valuemax={total}
+        aria-valuenow="1"
+        aria-valuetext={`Step 1 of ${total}`}
+        class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+      >
+        <span data-quiz-fill class="block h-full origin-left rounded-full bg-primary transition-transform duration-300 motion-reduce:transition-none" style={`transform: scaleX(${1 / total})`}></span>
+      </div>
+      <p data-quiz-count class="shrink-0 text-xs font-semibold text-muted-foreground" aria-hidden="true">Step 1 of {total}</p>
+    </div>
+
+    <p data-quiz-preset hidden class="mt-3 flex items-center gap-1.5 text-sm font-medium text-accent-foreground">
+      <Icon name="tick" class="size-4" stroke={2.2} /> <span data-quiz-preset-text></span>
+    </p>
+
+    <form data-quiz-form novalidate class="-mx-1.5 mt-5 overflow-x-clip px-1.5 lg:min-h-[14.75rem] short:mt-4 short:min-h-0 tiny:mt-3">
+      {steps.map((step, i) => (
+        <div data-quiz-step={step.name} hidden={i !== 0} role="group" aria-labelledby={`${id}-${step.name}`}>
+          <h3 id={`${id}-${step.name}`} data-quiz-question tabindex="-1" class="font-body text-lg/snug font-bold tracking-normal text-foreground outline-none tiny:text-base">
+            {step.question}
+          </h3>
+          <div class:list={["mt-3.5 grid gap-2 short:mt-3 tiny:mt-2.5", step.grid]}>
+            {step.options.map((option) => (
+              <button
+                type="button"
+                data-quiz-answer={option}
+                aria-pressed="false"
+                class:list={[
+                  "flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-background text-left font-semibold leading-tight text-foreground ring-1 ring-border transition-colors hover:bg-accent hover:ring-accent-foreground/40 aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-accent-foreground",
+                  step.name === "town" ? "min-h-11 px-3 py-2 text-sm tiny:min-h-10 lg:text-[0.82rem]" : "min-h-14 px-4 py-3 text-[0.95rem] short:min-h-13 tiny:min-h-12",
+                ]}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div data-quiz-step="contact" hidden role="group" aria-labelledby={`${id}-contact`}>
+        <h3 id={`${id}-contact`} data-quiz-question tabindex="-1" class="font-body text-lg/snug font-bold tracking-normal text-foreground outline-none tiny:text-base">
+          How can we reach you?
+        </h3>
+        <p class="mt-1 text-sm text-muted-foreground short:hidden">We only use this to talk with you about the job.</p>
+
+        <div class="mt-3.5 grid gap-3 lg:grid-cols-2 short:mt-3 tiny:mt-2 tiny:gap-2.5">
+          <div>
+            <label class={label} for={`${id}-first`}>First name</label>
+            <input id={`${id}-first`} name="firstName" type="text" autocomplete="given-name" maxlength="80" required aria-describedby={`${id}-first-error`} class={input} />
+            <p id={`${id}-first-error`} data-error-for="firstName" hidden class={error}></p>
+          </div>
+          <div>
+            <label class={label} for={`${id}-phone`}>Phone</label>
+            <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required aria-describedby={`${id}-phone-error`} class={input} />
+            <p id={`${id}-phone-error`} data-error-for="phone" hidden class={error}></p>
+          </div>
+          <label class="flex cursor-pointer items-start gap-2.5 text-xs/snug text-muted-foreground lg:col-span-2 tiny:text-[0.7rem]/snug">
+            <input type="checkbox" name="smsConsent" class="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary" />
+            <span>
+              Optional. {business.name} may text me about my quote. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our{" "}
+              <a href="/privacy-policy" target="_blank" class="font-semibold text-foreground underline underline-offset-2">Privacy Policy</a> and{" "}
+              <a href="/terms-and-conditions" target="_blank" class="font-semibold text-foreground underline underline-offset-2">Terms and Conditions</a>.
+            </span>
+          </label>
+          <div class="lg:col-span-2">
+            <label class={label} for={`${id}-email`}>Email</label>
+            <input id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby={`${id}-email-error`} class={input} />
+            <p id={`${id}-email-error`} data-error-for="email" hidden class={error}></p>
+          </div>
+        </div>
+
+        <button type="submit" class="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 text-base font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70 short:mt-3 short:py-3 tiny:py-2.5">
+          <span data-quiz-submit-text>Get my free quote</span> <Icon name="arrowRight" class="size-5" stroke={2} />
+        </button>
+        <p data-quiz-status hidden role="alert" class="mt-3 text-center text-sm font-medium text-primary"></p>
+      </div>
+    </form>
+  </div>
+
+  <div data-quiz-thanks hidden>
+    <span class="grid size-14 place-items-center rounded-full bg-accent text-accent-foreground tiny:size-12"><Icon name="tick" class="size-7" stroke={2.2} /></span>
+    <h2 data-quiz-thanks-title tabindex="-1" class="mt-5 text-3xl leading-tight tracking-tight outline-none tiny:mt-4 tiny:text-2xl">We got your request.</h2>
+    <p class="mt-3 text-base/relaxed text-muted-foreground">
+      Thank you. We'll call you to talk it over and set a time to measure. Your estimate is free.
+    </p>
+    <p class="mt-4 rounded-xl bg-accent px-4 py-3 text-sm/relaxed font-medium text-accent-foreground">
+      Buying 10 windows? Ask us about the $300 credit.
+    </p>
+    <p class="mt-5 text-sm text-muted-foreground tiny:mt-4">Rather talk now? We take calls Monday to Saturday.</p>
+    <PillButton href={phoneHref} iconLeft="phone" class="mt-3 w-full px-4">Call {business.phone}</PillButton>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/quote-quiz.ts";
+</script>

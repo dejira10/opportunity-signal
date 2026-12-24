@@ -1,0 +1,66 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   THEME
+   Edit this file to restyle the site. The theme owns exactly two things — the
+   colors and the two fonts — and each token is a Tailwind utility family:
+   --color-primary → bg-primary, text-primary, border-primary, bg-primary/90 …
+
+   Everything else (type scale, spacing, radius, shadow, breakpoints) is
+   Tailwind's own default scale, untouched: text-2xl, rounded-xl, shadow-md.
+
+   The look: a warm limestone page, deep charcoal bands that carry the photos,
+   the business's own maroon for every call to action, and a pale sage with its deep
+   shade for badges, checks and the italic words in headings.
+───────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+
+  /* ── Colors ─────────────────────────────────────────────────────────────────
+     The palette is CLOSED: `--color-*: initial` removes Tailwind's named
+     colors, so `bg-slate-500` does not exist and only these tokens compile.
+     Each surface comes with its `-foreground`: the color of text placed on it.
+     A hover or a soft variant is opacity, not a new token: bg-primary/90,
+     text-background/80.
+
+     Contrast (WCAG 2.2 AA). The template is built so these pairs carry text:
+       primary-foreground on primary       4.5:1 or more (buttons)
+       primary on background and on card   4.5:1 or more (links, accent words)
+       accent-foreground on background     4.5:1 or more (accent words, checks)
+       muted-foreground on card            4.5:1 or more (secondary copy)
+       background on foreground            4.5:1 or more (text on the dark bands)
+     On the dark bands the brand color is used for display-size words only
+     (3:1 is the large-text bar); small text there is background or accent.
+     A business's brand color that is lighter than that does not go in as it
+     is: keep its hue and darken it until white text on it reaches 4.5:1.     */
+  --color-*: initial;
+
+  --color-background:         #f3f1ec;  /* limestone: the page; also the text on the dark bands */
+  --color-foreground:         #182026;  /* charcoal ink: text on the page; also the dark bands (bg-foreground) */
+
+  --color-card:               #ffffff;  /* cards, panels, inputs */
+  --color-card-foreground:    #182026;
+
+  --color-muted:              #e7e3da;  /* quiet fills: dividers, skeletons, photo frames */
+  --color-muted-foreground:   #5f6466;  /* captions, helper text, secondary copy (5.9:1 on white) */
+
+  --color-primary:            #680200;  /* AAA maroon, from their website's page and header color (white on it 13.6:1) */
+  --color-primary-foreground: #ffffff;  /* text on the maroon */
+
+  --color-accent:             #e6ece3;  /* pale sage: soft badges, selected chips, accent words on the dark bands */
+  --color-accent-foreground:  #3d5a3e;  /* deep sage: icons, checks, accent words on the page (6.8:1) */
+
+  --color-border:             #e0dbd0;  /* dividers, outlines */
+  --color-ring:               #680200;  /* focus rings */
+
+  /* ── Fonts ──────────────────────────────────────────────────────────────────
+     Two slots, closed the same way. The families, weights and fallbacks come
+     from src/theme/font-manifest.json; astro.config.mjs self-hosts them and
+     exposes each as a provider variable, which is all the theme points at.
+     heading: Newsreader, an editorial serif, set italic for accent words
+     body:    Figtree, a clean, friendly sans; also Tailwind's default font    */
+  --font-*: initial;
+
+  --font-heading: var(--font-provider-heading);
+  --font-body:    var(--font-provider-body);
+  --font-sans:    var(--font-body);
+
+}

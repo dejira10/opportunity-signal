@@ -1,0 +1,80 @@
+---
+/**
+ * Hero — their best job, full bleed under the charcoal wash, with the promise
+ * on the left and the quote quiz on the right. The small line over the
+ * headline is the page's <h1>: the phrase people search for.
+ *
+ * On a phone the order is the search line, the headline, the call button,
+ * then the quiz. On a computer the whole band fits one screen (see `short:`
+ * and `tiny:` in global.css), so every step of the quiz shows without a scroll.
+ */
+import { business } from "@/data/business";
+import { photos } from "@/data/photos";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import Icon from "@/components/ui/Icon.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import QuoteQuiz from "@/components/quote/QuoteQuiz.astro";
+import { backgroundPhoto } from "@/lib/photo";
+import { phoneHref } from "@/lib/contact";
+
+const { rating, total, initials, href } = business.reviews;
+---
+
+<section class="relative isolate overflow-hidden bg-foreground text-background">
+  <div class="hero-photo absolute inset-0 -z-20 bg-foreground bg-cover bg-center" style={backgroundPhoto(photos.hero.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-foreground/80 via-foreground/70 to-foreground/90 lg:hidden" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 hidden bg-gradient-to-r from-foreground/90 via-foreground/70 to-foreground/30 lg:block" aria-hidden="true"></div>
+  <div class="absolute inset-x-0 top-0 -z-10 h-48 bg-gradient-to-b from-foreground/85 to-transparent" aria-hidden="true"></div>
+
+  <div class="mx-auto grid max-w-7xl gap-x-14 gap-y-8 px-5 pb-14 pt-32 sm:px-8 sm:pt-36 lg:min-h-[min(100svh,58rem)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-y-0 lg:pb-12 lg:pt-36 short:pb-6 short:pt-32 tiny:pb-3 tiny:pt-[7.75rem]">
+    <div class="lg:row-start-2">
+      <Eyebrow as="h1" variant="bar" tone="inverted" label="Vinyl Siding and Windows in Decatur, AL" />
+      <p class="mt-5 font-heading text-[2.6rem] leading-[1.04] tracking-tight text-balance sm:text-6xl lg:text-[4.1rem] short:mt-4 short:text-[3.4rem] tiny:mt-3 tiny:text-[2.9rem]">
+        Your siding and windows, <span class="italic text-accent">put in by our own crew.</span>
+      </p>
+      <p class="mt-5 max-w-lg text-lg/relaxed text-background/90 short:mt-4 tiny:text-base/relaxed">
+        Willie and Cindy Eaton's crew does the whole job, start to finish. No subcontractors and no cut corners.
+      </p>
+      <PillButton href={phoneHref} variant="light" iconLeft="phone" class="mt-7 w-full sm:w-auto short:mt-5 short:py-3.5">Call {business.phone}</PillButton>
+    </div>
+
+    <div class="lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center">
+      <QuoteQuiz id="hero-quiz" />
+    </div>
+
+    <div class="lg:row-start-3">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-medium text-background/90 lg:mt-7 short:mt-5" role="list">
+        {business.heroTrust.map((point) => (
+          <li class="inline-flex items-center gap-2"><Icon name="check" class="size-5 text-accent" /> {point}</li>
+        ))}
+      </ul>
+      <a href={href} target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-4 rounded-2xl bg-background/10 py-2.5 pl-2.5 pr-5 ring-1 ring-background/15 backdrop-blur-md transition hover:bg-background/15 short:mt-5">
+        <span class="flex -space-x-2.5" aria-hidden="true">
+          {initials.map((letters, i) => (
+            <span class:list={["grid size-10 place-items-center rounded-full text-xs font-bold ring-2 ring-foreground", i % 2 === 0 ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"]}>{letters}</span>
+          ))}
+        </span>
+        <span>
+          <span class="flex items-center gap-2 text-sm font-bold">
+            <GoogleLogo class="size-4" /> {rating.toFixed(1)}
+            <StarRating class="flex gap-px" starClass="size-4" rating={rating} />
+          </span>
+          <span class="block text-xs text-background/85">from {total} reviews by neighbors</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-photo { animation: hero-drift 22s ease-out both; }
+  @keyframes hero-drift {
+    from { transform: scale(1.06); }
+    to { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-photo { animation: none; }
+  }
+</style>

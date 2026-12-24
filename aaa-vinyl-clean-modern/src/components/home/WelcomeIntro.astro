@@ -1,0 +1,68 @@
+---
+/**
+ * WelcomeIntro — who the business is. Two of their own photos stand side by
+ * side, stepped, with the label and the dark trust card in the gaps the step
+ * leaves, so nothing sits on a photo. On the other side the story, the
+ * numbers (they count up) and one customer's words.
+ */
+import { business } from "@/data/business";
+import { photos } from "@/data/photos";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { reveal } from "@/lib/reveal";
+
+const quote = business.reviews.welcome;
+---
+
+<Section id="about" class="overflow-hidden">
+  <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5" {...reveal({ from: "left" })}>
+      <div>
+        <figure class="overflow-hidden rounded-2xl bg-muted shadow-lg">
+          <img src={photos.welcomeTall.src} alt={photos.welcomeTall.alt} width={photos.welcomeTall.width} height={photos.welcomeTall.height} loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover" />
+        </figure>
+        <p class="mt-4 flex items-start gap-2 text-sm font-semibold text-foreground">
+          <Icon name="check" class="size-5 text-accent-foreground" /> Real projects, real homes
+        </p>
+      </div>
+      <div class="pt-10 sm:pt-16">
+        <figure class="overflow-hidden rounded-2xl bg-muted shadow-lg">
+          <img src={photos.welcomeSmall.src} alt={photos.welcomeSmall.alt} width={photos.welcomeSmall.width} height={photos.welcomeSmall.height} loading="lazy" decoding="async" class="aspect-square w-full object-cover" />
+        </figure>
+        <div class="mt-3 rounded-2xl bg-foreground p-4 text-background sm:mt-5 sm:p-6">
+          <p class="flex items-start gap-2.5 text-sm font-bold sm:text-base"><Icon name="shield" class="size-5 text-accent" /> Licensed and insured</p>
+          <p class="mt-1.5 text-sm/snug text-background/80">Family owned and based in {business.address.city}.</p>
+        </div>
+      </div>
+    </div>
+
+    <div {...reveal({ from: "right" })}>
+      <SectionHeader eyebrow="Meet the Eatons" heading="A small family company" accent="that stands behind its name." align="left" gap="none" />
+      <p class="mt-6 text-lg/relaxed text-muted-foreground">
+        Willie and Cindy Eaton run AAA Vinyl from Somerville, a short drive from Decatur. Cindy helps you pick the right siding and windows. Willie makes sure they go in right.
+      </p>
+      <p class="mt-4 text-lg/relaxed text-muted-foreground">
+        The company has worked on homes around Decatur and Huntsville since {business.founded}. We always do our own work, we never cut corners, and we keep the price fair.
+      </p>
+
+      <dl class="mt-9 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-border shadow-sm ring-1 ring-border">
+        {business.stats.map((stat) => (
+          <div class="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
+            <dt class="mt-1 text-xs/snug text-muted-foreground sm:text-sm/snug">{stat.label}</dt>
+            <dd class="font-heading text-4xl tracking-tight tabular-nums text-foreground sm:text-5xl" data-count-to={stat.value} data-count-decimals={stat.decimals}>{stat.value.toFixed(stat.decimals)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <figure class="mt-9 border-l-2 border-primary pl-5">
+        <blockquote class="font-heading text-xl/snug italic text-foreground/85 sm:text-2xl/snug">“{quote.text}”</blockquote>
+        <figcaption class="mt-3 text-sm font-semibold text-foreground">{quote.name} <span class="font-normal text-muted-foreground">on Google</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import "@/scripts/count-up.ts";
+</script>

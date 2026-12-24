@@ -1,0 +1,63 @@
+---
+/**
+ * Section — the horizontal band every page is made of. Owns the three
+ * decisions every band makes, so no component makes them by hand:
+ *
+ *   tone     the background and the text color on it
+ *   spacing  the vertical rhythm
+ *   wave     a curved edge where this band meets a neighbour: the neighbour
+ *            bulges into this band. Give the neighbour's tone, and both
+ *            sides of the curve match their bands, so there is no seam.
+ *            This template's bands meet on straight edges (the photos carry
+ *            the rhythm); the knob stays for a site that wants one.
+ *
+ * Content is centered in a Container by default (`contain="page"`); pass
+ * `contain={false}` when the section lays itself out (full-bleed photo
+ * bands, marquees) and place Containers where they belong.
+ */
+import Container from "./Container.astro";
+import WaveDivider from "./WaveDivider.astro";
+import type { Tone } from "./tone";
+import { toneClass } from "./tone";
+
+interface Props {
+  tone?: Tone;
+  spacing?: "default" | "tight" | "flush-top" | "flush-bottom" | "none";
+  contain?: "page" | "content" | "prose" | "narrow" | false;
+  /** A curved edge on the top and/or bottom: the tone of the band it meets. */
+  wave?: { top?: Tone | undefined; bottom?: Tone | undefined };
+  id?: string;
+  class?: string;
+  "aria-label"?: string;
+}
+
+const {
+  tone = "page",
+  spacing = "default",
+  contain = "page",
+  wave,
+  id,
+  class: className,
+  "aria-label": ariaLabel,
+} = Astro.props;
+
+const SPACING = {
+  default: "py-20 sm:py-28",
+  tight: "py-12 sm:py-16",
+  "flush-top": "pt-10 sm:pt-14 pb-20 sm:pb-28",
+  "flush-bottom": "pt-20 sm:pt-28 pb-10 sm:pb-14",
+  none: "",
+}[spacing];
+---
+
+{wave?.top && <WaveDivider direction="down" fill={tone} edge={wave.top} />}
+
+<section id={id} class:list={["relative", toneClass(tone), SPACING, className]} aria-label={ariaLabel}>
+  {contain === false ? <slot /> : (
+    <Container width={contain}>
+      <slot />
+    </Container>
+  )}
+</section>
+
+{wave?.bottom && <WaveDivider direction="up" fill={tone} edge={wave.bottom} />}

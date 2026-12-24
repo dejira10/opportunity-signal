@@ -1,0 +1,76 @@
+---
+import { mainContentAttrs, mainContentClass } from "@/lib/a11y";
+/**
+ * Eyebrow — the small uppercase label above or beside content. The only way
+ * one is written.
+ *
+ *   pill   a soft chip with a maroon dot: the location line over a hero's
+ *          headline (glass on a photo with `tone="inverted"`), or a chip
+ *          elsewhere.
+ *   line   a short rule, then the label: the
+ *          intro to a section header.
+ *   bar    the same rule, left-aligned: a header that sits beside content.
+ *   label  the label alone: a card's, a column's or a list's caption.
+ *
+ * `tone="inverted"` is the light-on-dark treatment for the dark and brand
+ * bands. `as` picks the element; `data-*` and `style` pass through, so the
+ * reveal helpers spread onto it. The body font is set explicitly because an
+ * eyebrow is sometimes a heading element, which would otherwise take the
+ * heading font.
+ */
+interface Props {
+  label: string;
+  variant?: "pill" | "line" | "bar" | "label";
+  /** Underlying element. Default "p". */
+  as?: "h1" | "h2" | "h3" | "p" | "div" | "span";
+  /** Only meaningful for the line variant. */
+  align?: "left" | "center";
+  tone?: "default" | "inverted";
+  class?: string;
+  style?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { label, variant = "pill", align = "left", tone = "default", as, class: className, ...rest } = Astro.props;
+
+const Tag = as ?? "p";
+const inverted = tone === "inverted";
+const ruleClass = inverted ? "bg-accent/60" : "bg-accent-foreground/50";
+const textClass = inverted ? "text-accent" : "text-accent-foreground";
+// An eyebrow rendered as the page's <h1> is the skip link's target (src/lib/a11y.ts).
+const isH1 = Tag === "h1";
+const h1Attrs = isH1 ? mainContentAttrs : {};
+---
+
+{variant === "pill" ? (
+  <Tag
+    class:list={[
+      "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.2em] sm:text-xs",
+      inverted ? "bg-background/10 text-background ring-1 ring-background/20 backdrop-blur-sm" : "bg-accent text-accent-foreground",
+      className,
+      isH1 && mainContentClass,
+    ]}
+    {...h1Attrs}
+    {...rest}
+  >
+    <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+    {label}
+  </Tag>
+) : variant === "label" ? (
+  <Tag class:list={["font-body text-xs font-bold uppercase tracking-[0.18em]", textClass, className, isH1 && mainContentClass]} {...h1Attrs} {...rest}>{label}</Tag>
+) : (
+  <Tag
+    class:list={[
+      "flex items-center gap-3 font-body text-xs font-bold uppercase tracking-[0.22em]",
+      textClass,
+      variant === "line" && align === "center" && "justify-center",
+      className,
+      isH1 && mainContentClass,
+    ]}
+    {...h1Attrs}
+    {...rest}
+  >
+    <span class:list={["h-px w-8 shrink-0", ruleClass]} aria-hidden="true"></span>
+    {label}
+  </Tag>
+)}

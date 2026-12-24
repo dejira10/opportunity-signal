@@ -1,0 +1,124 @@
+---
+/**
+ * FinalCTA — the closer above the footer on every page (Layout): one of their
+ * finished homes, the last word, the ways to start and a short contact form
+ * (the `contactForm` submission).
+ */
+import { business } from "@/data/business";
+import { photos } from "@/data/photos";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/layout/Heading.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { phoneHref, smsHref } from "@/lib/contact";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal } from "@/lib/reveal";
+
+const label = "mb-1.5 block text-sm font-semibold text-foreground";
+const input = "w-full rounded-xl bg-background px-4 py-3 text-base text-foreground ring-1 ring-border transition-shadow aria-invalid:ring-2 aria-invalid:ring-primary";
+const error = "mt-1.5 text-sm font-medium text-primary";
+---
+
+<section id="contact" class="relative isolate overflow-hidden bg-foreground text-background">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.closing.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/95 via-foreground/80 to-foreground/40" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-foreground/60 lg:hidden" aria-hidden="true"></div>
+
+  <Container class="grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div {...reveal()}>
+      <Eyebrow variant="bar" tone="inverted" label="Ready when you are" class="mb-5" />
+      <Heading size="display">Let's make yours the best looking home <span class="italic text-accent">on the street.</span></Heading>
+      <p class="mt-6 max-w-lg text-lg/relaxed text-background/90">Ask us anything about siding, windows or doors. Estimates are free, and you talk to the people who do the work.</p>
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <PillButton quote={{ from: "Closing section" }} variant="light" iconRight="arrow">{business.ctaLabel}</PillButton>
+        <PillButton href={phoneHref} variant="outline-fg" iconLeft="phone">Call {business.phone}</PillButton>
+        <a href={smsHref} class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold text-background/90 hover:text-background"><Icon name="message" class="size-5" /> Text us</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-card p-6 text-card-foreground shadow-2xl sm:p-8" data-contact data-quote-root>
+      <form data-contact-form novalidate>
+        <h2 class="text-2xl leading-tight tracking-tight sm:text-3xl">Send us a note</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="contact-name">Name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="contact-name-error" class={input} />
+            <p id="contact-name-error" data-error-for="name" hidden class={error}></p>
+          </div>
+          <div>
+            <label class={label} for="contact-phone">Phone</label>
+            <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required aria-describedby="contact-phone-error" class={input} />
+            <p id="contact-phone-error" data-error-for="phone" hidden class={error}></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class={label} for="contact-email">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" aria-describedby="contact-email-error" class={input} />
+            <p id="contact-email-error" data-error-for="email" hidden class={error}></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class={label} for="contact-message">Note <span class="font-normal text-muted-foreground">(optional)</span></label>
+            <textarea id="contact-message" name="message" rows="3" maxlength="2000" class={`${input} resize-y`}></textarea>
+          </div>
+        </div>
+        <button type="submit" class="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 text-base font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-70">
+          <span data-contact-submit-text>Send my note</span> <Icon name="arrowRight" class="size-5" stroke={2} />
+        </button>
+        <p data-contact-status hidden role="alert" class="mt-3 text-center text-sm font-medium text-primary"></p>
+      </form>
+      <div data-contact-thanks hidden>
+        <span class="grid size-14 place-items-center rounded-full bg-accent text-accent-foreground"><Icon name="tick" class="size-7" stroke={2.2} /></span>
+        <h2 tabindex="-1" class="mt-5 text-3xl leading-tight tracking-tight outline-none">Thanks. We got your note.</h2>
+        <p class="mt-3 text-base/relaxed text-muted-foreground">We'll get back to you. If you would rather talk now, give us a call.</p>
+        <PillButton href={phoneHref} iconLeft="phone" class="mt-6 w-full px-4">Call {business.phone}</PillButton>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<script>
+  import { contactForm } from "@/heysegment/client";
+  import { checkEmail, checkName, checkPhone, showErrors } from "@/scripts/form-checks";
+
+  for (const card of document.querySelectorAll<HTMLElement>("[data-contact]")) {
+    const form = card.querySelector<HTMLFormElement>("[data-contact-form]");
+    const thanks = card.querySelector<HTMLElement>("[data-contact-thanks]");
+    const status = card.querySelector<HTMLElement>("[data-contact-status]");
+    const words = card.querySelector<HTMLElement>("[data-contact-submit-text]");
+    const button = card.querySelector<HTMLButtonElement>('[type="submit"]');
+    if (!form || !thanks || !status || !words || !button) continue;
+
+    form.addEventListener("input", (event) => {
+      if (event.target instanceof HTMLInputElement) showErrors(form, { [event.target.name]: null }, false);
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const text = (name: string) => String(data.get(name) ?? "").trim();
+      const name = text("name");
+      const phone = text("phone");
+      const email = text("email");
+      const message = text("message");
+      const ok = showErrors(form, { name: checkName(name, "Please enter your name."), phone: checkPhone(phone), email: checkEmail(email, false) });
+      if (!ok) return;
+
+      const label = words.textContent;
+      button.disabled = true;
+      words.textContent = "Sending";
+      status.hidden = true;
+      const sent = await contactForm
+        .submit({ name, phone, ...(email === "" ? {} : { email }), ...(message === "" ? {} : { message }), page: location.pathname })
+        .catch(() => null);
+      button.disabled = false;
+      words.textContent = label;
+      if (!sent?.ok) {
+        status.textContent = "That did not go through. Please try again, or call us.";
+        status.hidden = false;
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -1,0 +1,29 @@
+---
+/** ProcessSteps — first call to finished job in three steps: a dark tile each, joined by a dashed line. */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { stagger } from "@/lib/reveal";
+---
+
+<Section>
+  <SectionHeader eyebrow="How it works" heading="From first call" accent="to finished job." />
+  <ol class="relative grid gap-12 sm:grid-cols-3 sm:gap-8" role="list">
+    <span class="absolute left-[16.66%] right-[16.66%] top-8 hidden border-t-2 border-dashed border-foreground/20 sm:block" aria-hidden="true"></span>
+    {business.processSteps.map((step, i) => (
+      <li class="relative text-center" {...stagger(i, { step: 120 })}>
+        <span class="relative mx-auto grid size-16 place-items-center rounded-2xl bg-foreground text-accent shadow-xl">
+          <Icon name={step.icon} class="size-7" />
+          <span class="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground ring-4 ring-background">{i + 1}</span>
+        </span>
+        <h3 class="mt-6 text-2xl leading-tight tracking-tight">{step.title}</h3>
+        <p class="mx-auto mt-2.5 max-w-xs text-base/relaxed text-muted-foreground">{step.description}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="mt-14 text-center">
+    <PillButton quote={{ from: "How it works" }} variant="dark" iconRight="arrow">Start with step one</PillButton>
+  </div>
+</Section>

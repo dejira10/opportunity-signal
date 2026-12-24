@@ -1,0 +1,32 @@
+---
+/**
+ * Icon — one outline glyph from `src/lib/icons.ts`, drawn in the current text
+ * color. Give it a `name` from the registry, or a `path` (a service's glyph:
+ * `serviceIconPath(service.icon)`). Decorative: the words beside it say what
+ * it means, so it is hidden from assistive technology.
+ */
+import { iconPath } from "@/lib/icons";
+
+interface Props {
+  name?: string;
+  /** A path of its own, in the same 24×24 stroke format. */
+  path?: string;
+  class?: string;
+  stroke?: number;
+}
+
+const { name, path, class: className = "size-5", stroke = 1.75 } = Astro.props;
+---
+
+<svg
+  class:list={["shrink-0", className]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={path ?? iconPath(name)} />
+</svg>

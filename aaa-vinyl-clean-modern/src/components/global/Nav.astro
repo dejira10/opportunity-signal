@@ -1,0 +1,256 @@
+---
+/**
+ * The site header, on every page (Layout.astro).
+ *
+ *   - A slim top bar: the Google rating, who they are and where they work,
+ *     text and call. It folds away once the page scrolls.
+ *   - The main bar: the logo | the home page's sections | the phone and the
+ *     quote button. Clear over the hero, then the business's own maroon, the
+ *     color their white logo was drawn for.
+ *   - Below lg: a menu button and a slide-out panel, and a bar fixed to the
+ *     bottom of the screen with Call and Get a Fast Quote. It tucks away while
+ *     the quiz, the contact form or the footer is on screen.
+ */
+import { business } from "@/data/business";
+import { logo } from "@/data/photos";
+import { phoneHref, smsHref } from "@/lib/contact";
+import { MAIN_CONTENT_ID } from "@/lib/a11y";
+import Icon from "@/components/ui/Icon.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+
+interface Props {
+  darkHero?: boolean;
+}
+
+const { darkHero = true } = Astro.props;
+const { nav, phone, ctaLabel, reviews } = business;
+---
+
+<a
+  href={`#${MAIN_CONTENT_ID}`}
+  class="fixed left-0 top-0 z-[100] -translate-y-full rounded-br-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-transform focus:translate-y-0"
+>
+  Skip to main content
+</a>
+
+{/* What comes right after the skip link in the tab order (Layout puts the
+    cookie card here, so a keyboard user reaches it within a couple of Tabs). */}
+<slot />
+
+<div class="fixed inset-x-0 top-0 z-50">
+  <header
+    data-navbar
+    data-over-dark={darkHero ? "" : undefined}
+    data-solid={darkHero ? undefined : ""}
+    class="group/nav text-background transition-colors duration-300 data-[solid]:bg-primary data-[solid]:shadow-lg"
+  >
+    <!-- Top bar: folds away once the page scrolls, and opens again while a
+         link in it has focus, so a keyboard user never lands on a hidden link. -->
+    <div class="max-h-10 overflow-hidden transition-[max-height,opacity] duration-300 group-data-[scrolled]/nav:not-focus-within:max-h-0 group-data-[scrolled]/nav:not-focus-within:opacity-0">
+      <div class="border-b border-background/15">
+        <div class="mx-auto flex h-10 max-w-7xl items-center justify-between gap-4 px-5 text-xs sm:px-8">
+          <a href={reviews.href} target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-medium">
+            <span class="grid size-5 place-items-center rounded-full bg-card"><GoogleLogo class="size-3.5" /></span>
+            <span class="font-bold">{reviews.rating.toFixed(1)}</span>
+            <StarRating class="flex gap-px" starClass="size-3" rating={reviews.rating} />
+            <span class="hidden text-background/85 sm:inline">{reviews.total} reviews</span>
+          </a>
+          <p class="hidden items-center gap-1.5 text-background/85 md:flex">
+            <Icon name="pin" class="size-3.5" /> Locally owned & operated. Serving Decatur, Huntsville and nearby towns
+          </p>
+          <div class="flex items-center gap-4">
+            <a href={smsHref} class="hidden items-center gap-1.5 font-semibold sm:inline-flex"><Icon name="message" class="size-3.5" /> Text us</a>
+            <a href={phoneHref} class="inline-flex min-h-8 items-center gap-1.5 font-semibold"><Icon name="phone" class="size-3.5" /> {phone}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main bar -->
+    <div class="relative mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-5 sm:px-8 lg:h-20">
+      <a href="/" class="flex shrink-0 items-center rounded-lg" aria-label={`${business.name} home`}>
+        <img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} class="h-14 w-auto lg:h-16" />
+      </a>
+
+      <nav class="mx-auto hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+        {nav.map((item) => (
+          <a href={item.href} class="whitespace-nowrap rounded-full px-3 py-2 text-[0.92rem] font-medium transition-colors hover:bg-background/15">{item.label}</a>
+        ))}
+      </nav>
+
+      <div class="ml-auto hidden shrink-0 items-center gap-3 lg:flex">
+        <a href={phoneHref} class="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-background/15 xl:inline-flex">
+          <Icon name="phone" class="size-4" /> {phone}
+        </a>
+        <PillButton quote={{ from: "Header" }} variant="light" size="sm" iconRight="arrow">{ctaLabel}</PillButton>
+      </div>
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="nav-mobile-menu"
+        aria-label="Open menu"
+        class="ml-auto grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-background/15 lg:hidden"
+      >
+        <Icon name="menu" class="size-6" stroke={1.8} />
+      </button>
+    </div>
+  </header>
+</div>
+
+<!-- Slide-out menu (below lg) -->
+<div id="nav-mobile-menu" data-mobile-menu class="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menu" hidden inert>
+  <div data-menu-backdrop class="absolute inset-0 bg-foreground/50 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+  <div data-menu-panel class="absolute inset-y-0 right-0 flex w-[22rem] max-w-[88vw] translate-x-full flex-col bg-card shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
+    <div class="flex items-center justify-between bg-primary px-5 py-3">
+      <img src={logo.src} alt="" width={logo.width} height={logo.height} class="h-14 w-auto" />
+      <button type="button" data-menu-close aria-label="Close menu" class="grid size-11 cursor-pointer place-items-center rounded-full text-primary-foreground hover:bg-background/15">
+        <Icon name="close" class="size-5" stroke={2} />
+      </button>
+    </div>
+    <nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Mobile navigation">
+      <ul class="space-y-0.5" role="list">
+        {nav.map((item) => (
+          <li><a href={item.href} class="flex items-center justify-between rounded-lg px-3 py-3.5 text-lg font-medium text-foreground hover:bg-foreground/5">{item.label} <Icon name="chevronRight" class="size-4 text-muted-foreground" /></a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="space-y-2 border-t border-border p-4">
+      <PillButton quote={{ from: "Phone menu" }} size="md" iconRight="arrow" class="w-full">{ctaLabel}</PillButton>
+      <div class="grid grid-cols-2 gap-2">
+        <PillButton href={phoneHref} variant="dark" size="md" iconLeft="phone">Call</PillButton>
+        <PillButton href={smsHref} variant="outline-text" size="md" iconLeft="message">Text</PillButton>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fixed bar (phones and tablets). An <aside>, so it sits in a landmark like
+     the rest of the page. It covers the bottom of the screen, so global.css
+     gives the page that much scroll-padding-bottom below lg. -->
+<aside
+  data-floating-bar
+  aria-label="Call or get a quote"
+  class="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 transition-transform duration-300 lg:hidden"
+  style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
+>
+  <div class="mx-auto grid max-w-md grid-cols-[1fr_1.7fr] gap-1.5 rounded-full bg-foreground/95 p-1.5 shadow-2xl ring-1 ring-background/15 backdrop-blur-lg">
+    <a href={phoneHref} class="flex h-12 items-center justify-center gap-2 rounded-full bg-background/10 text-base font-bold text-background" aria-label={`Call ${phone}`}><Icon name="phone" class="size-4" /> Call</a>
+    <PillButton quote={{ from: "Phone bar" }} variant="light" size="sm" class="h-12 text-base" iconRight="arrow">{ctaLabel}</PillButton>
+  </div>
+</aside>
+
+<style is:global>
+  @media (prefers-reduced-motion: reduce) {
+    [data-menu-panel],
+    [data-menu-backdrop] {
+      transition-duration: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-navbar]");
+  const overDark = header?.hasAttribute("data-over-dark") ?? false;
+
+  /** Maroon once scrolled; always maroon on a page with a light top. */
+  const paint = () => {
+    if (!header) return;
+    const scrolled = window.scrollY > 24;
+    header.toggleAttribute("data-scrolled", scrolled);
+    if (overDark) header.toggleAttribute("data-solid", scrolled);
+  };
+  window.addEventListener("scroll", paint, { passive: true });
+  paint();
+
+  function trapFocus(container: HTMLElement) {
+    const sel =
+      'a[href]:not([hidden]):not([inert]), button:not([disabled]):not([hidden]):not([inert]), [tabindex]:not([tabindex="-1"]):not([hidden]):not([inert])';
+    function handler(e: KeyboardEvent) {
+      if (e.key !== "Tab") return;
+      // Visible, and not inside a collapsed (inert) section.
+      const focusables = [...container.querySelectorAll<HTMLElement>(sel)].filter(
+        (el) => el.offsetParent !== null && !el.closest("[inert]"),
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    container.addEventListener("keydown", handler);
+    return () => container.removeEventListener("keydown", handler);
+  }
+
+  // ── Slide-out menu ──
+  const toggle = document.querySelector<HTMLElement>("[data-menu-toggle]");
+  const sheet = document.querySelector<HTMLElement>("[data-mobile-menu]");
+  const panel = sheet?.querySelector<HTMLElement>("[data-menu-panel]") ?? null;
+  const backdrop = sheet?.querySelector<HTMLElement>("[data-menu-backdrop]") ?? null;
+  let removeTrap: (() => void) | null = null;
+
+  function openMenu() {
+    if (!sheet || !panel || !backdrop) return;
+    sheet.hidden = false;
+    sheet.inert = false;
+    void sheet.offsetHeight;
+    panel.classList.remove("translate-x-full");
+    backdrop.classList.remove("opacity-0");
+    toggle?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    sheet.querySelector<HTMLElement>("[data-menu-close]")?.focus();
+    removeTrap = trapFocus(sheet);
+  }
+
+  function closeMenu(refocus = true) {
+    if (!sheet || !panel || !backdrop) return;
+    panel.classList.add("translate-x-full");
+    backdrop.classList.add("opacity-0");
+    toggle?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    removeTrap?.();
+    removeTrap = null;
+    if (refocus) toggle?.focus();
+    setTimeout(() => {
+      if (toggle?.getAttribute("aria-expanded") !== "true") {
+        sheet.hidden = true;
+        sheet.inert = true;
+      }
+    }, 320);
+  }
+
+  toggle?.addEventListener("click", openMenu);
+  sheet?.querySelector("[data-menu-close]")?.addEventListener("click", () => closeMenu());
+  backdrop?.addEventListener("click", () => closeMenu());
+  sheet?.querySelectorAll("a, [data-quote-open]").forEach((a) => a.addEventListener("click", () => closeMenu(false)));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && toggle?.getAttribute("aria-expanded") === "true") closeMenu();
+  });
+
+  // ── Floating bar: tucks away while a quote form or the footer is on screen ──
+  const bar = document.querySelector<HTMLElement>("[data-floating-bar]");
+  const quiet = [...document.querySelectorAll<HTMLElement>("[data-quote-root], [data-site-footer]")];
+  if (bar && quiet.length > 0 && "IntersectionObserver" in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+        const tucked = visible.size > 0;
+        bar.classList.toggle("translate-y-[150%]", tucked);
+        // Off screen, its links must not take focus either.
+        bar.inert = tucked;
+      },
+      { threshold: 0.15 },
+    );
+    quiet.forEach((el) => io.observe(el));
+  }
+</script>

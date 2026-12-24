@@ -1,0 +1,47 @@
+---
+/**
+ * 404, the not-found page: a full-height photo band with a big italic
+ * numeral, a short line, links back into the site and the phone number.
+ */
+export const prerender = true;
+
+import Layout from "@/layouts/Layout.astro";
+import Heading from "@/components/layout/Heading.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import { business } from "@/data/business";
+import { photos } from "@/data/photos";
+import { phoneHref } from "@/lib/contact";
+import { backgroundPhoto } from "@/lib/photo";
+
+// Back into the site: the main nav's pages, so a broken link lands somewhere useful.
+const quickLinks = [{ label: "Home", href: "/" }, ...business.nav];
+---
+
+<Layout seo={{ title: "Page not found", description: "The page you're looking for isn't here.", noindex: true }}>
+  <section class="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-foreground text-background">
+    <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.neighborhood.src)} aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-foreground/80" aria-hidden="true"></div>
+
+    <div class="mx-auto w-full max-w-3xl px-6 pb-20 pt-36 text-center lg:px-10">
+      <p class="font-heading text-[7rem] italic leading-none text-accent sm:text-[10rem]" aria-hidden="true">404</p>
+      <Heading as="h1" size="display" class="mt-6">We can't find <span class="italic text-accent">that page.</span></Heading>
+      <p class="mx-auto mt-5 max-w-xl text-lg/relaxed text-background/85">
+        The address may have changed. Try one of these, or just give us a call.
+      </p>
+
+      <nav aria-label="Pages on this site" class="mt-10">
+        <ul class="flex flex-wrap items-center justify-center gap-2" role="list">
+          {quickLinks.map((link) => (
+            <li>
+              <a href={link.href} class="inline-block rounded-full bg-background/10 px-4 py-2 text-sm font-semibold ring-1 ring-background/20 transition hover:bg-background/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background">{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="mt-10">
+        <PillButton href={phoneHref} variant="light" iconLeft="phone">Call {business.phone}</PillButton>
+      </div>
+    </div>
+  </section>
+</Layout>

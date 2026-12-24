@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "heading": { "family": "Newsreader", "weights": [400, 500, 600], "fallback": "serif" },
+  "body": { "family": "Figtree", "weights": [400, 500, 600, 700], "fallback": "sans-serif" }
+}

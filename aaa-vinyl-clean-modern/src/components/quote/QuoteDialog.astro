@@ -1,0 +1,27 @@
+---
+/**
+ * QuoteDialog — the pop up every quote button opens. A native <dialog>, so
+ * the page behind it is inert, Escape closes it and focus goes back to the
+ * button that opened it. It opens on a click and never by itself.
+ */
+import QuoteQuiz from "./QuoteQuiz.astro";
+import Icon from "@/components/ui/Icon.astro";
+---
+
+<dialog
+  data-quote-dialog
+  aria-label="Get a fast quote"
+  class="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-card p-0 shadow-2xl backdrop:bg-foreground/70 backdrop:backdrop-blur-sm"
+>
+  <div class="relative">
+    <button
+      type="button"
+      data-quote-close
+      aria-label="Close the quote form"
+      class="absolute right-3 top-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-background text-foreground ring-1 ring-border hover:bg-muted"
+    >
+      <Icon name="close" class="size-5" stroke={2} />
+    </button>
+    <QuoteQuiz id="popup-quiz" popup />
+  </div>
+</dialog>

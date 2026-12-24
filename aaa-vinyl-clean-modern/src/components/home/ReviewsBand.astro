@@ -1,0 +1,45 @@
+---
+/** ReviewsBand — Google reviews on the dark band. The rating and "See more reviews" go to their Google profile. */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import ReviewCard from "@/components/ui/ReviewCard.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import { reveal, stagger } from "@/lib/reveal";
+
+const { rating, total, href, items } = business.reviews;
+---
+
+<Section tone="dark" class="overflow-hidden" id="reviews">
+  <div class="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full bg-accent-foreground/25 blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -bottom-48 -left-32 size-[28rem] rounded-full bg-primary/40 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative">
+    <div class="grid items-end gap-8 lg:grid-cols-2 lg:gap-10">
+      <SectionHeader eyebrow="Google reviews" heading="Our neighbors say it" accent="best." tone="dark" align="left" gap="none" />
+      <a href={href} target="_blank" rel="noopener" class="flex items-center gap-5 justify-self-start rounded-2xl bg-background/5 p-5 ring-1 ring-background/15 transition hover:bg-background/10 lg:justify-self-end" {...reveal({ delay: 150 })}>
+        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-card"><GoogleLogo class="size-8" /></span>
+        <span>
+          <span class="flex items-center gap-3">
+            <span class="font-heading text-5xl leading-none tabular-nums" data-count-to={rating} data-count-decimals="1">{rating.toFixed(1)}</span>
+            <StarRating class="flex gap-0.5" starClass="size-5" rating={rating} />
+          </span>
+          <span class="mt-1.5 block text-sm text-background/85">{total} Google reviews. Read them all</span>
+        </span>
+      </a>
+    </div>
+
+    <ul class="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5" role="list">
+      {items.map((review, i) => (
+        <li {...stagger(i, { step: 100 })}><ReviewCard review={review} as="div" elevation="lg" class="h-full" /></li>
+      ))}
+    </ul>
+
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+      <PillButton quote={{ from: "Reviews" }} variant="light" size="md" iconRight="arrow">Join them and get your quote</PillButton>
+      <a href={href} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold text-background/85 underline-offset-4 hover:text-background hover:underline">See more reviews</a>
+    </div>
+  </div>
+</Section>

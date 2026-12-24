@@ -1,0 +1,118 @@
+---
+/**
+ * ServiceAreaMap — where they work: the map on the left, every town as a
+ * button on the right (each opens the quote quiz with that town picked).
+ *
+ * The map is drawn from the towns' real coordinates around their base in
+ * Somerville, with rings at 10, 20 and 30 miles. It needs no connected Google
+ * profile and loads nothing from another site.
+ */
+import { business, towns } from "@/data/business";
+import { phoneHref, telHref } from "@/lib/contact";
+import { photos } from "@/data/photos";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import PillButton from "@/components/ui/PillButton.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal } from "@/lib/reveal";
+
+type Side = "r" | "l" | "t" | "b";
+const places: Record<(typeof towns)[number], { lat: number; lon: number; side: Side; big?: boolean }> = {
+  Decatur: { lat: 34.6059, lon: -86.9833, side: "l", big: true },
+  Huntsville: { lat: 34.7304, lon: -86.5861, side: "r", big: true },
+  Madison: { lat: 34.6993, lon: -86.7483, side: "t" },
+  Athens: { lat: 34.8029, lon: -86.9717, side: "l" },
+  Hartselle: { lat: 34.4434, lon: -86.9353, side: "l" },
+  Cullman: { lat: 34.1748, lon: -86.8436, side: "r" },
+  Somerville: { lat: 34.4731, lon: -86.7986, side: "r" },
+  Guntersville: { lat: 34.3581, lon: -86.2947, side: "t" },
+  Arab: { lat: 34.3181, lon: -86.4958, side: "l" },
+  Albertville: { lat: 34.2676, lon: -86.2089, side: "b" },
+  Moulton: { lat: 34.4812, lon: -87.2933, side: "b" },
+  Falkville: { lat: 34.3687, lon: -86.9086, side: "l" },
+  "Laceys Spring": { lat: 34.5281, lon: -86.6039, side: "r" },
+  "Owens Cross Roads": { lat: 34.5881, lon: -86.4586, side: "t" },
+};
+// The frame, in degrees, and miles per degree at this latitude.
+const box = { west: -87.5, east: -86.05, north: 34.93, south: 34.08 };
+const milesWide = (box.east - box.west) * 57.0;
+const milesTall = (box.north - box.south) * 69.0;
+const x = (lon: number) => ((lon - box.west) / (box.east - box.west)) * 100;
+const y = (lat: number) => ((box.north - lat) / (box.north - box.south)) * 100;
+const base = places.Somerville;
+const labelSide: Record<Side, string> = {
+  r: "left-full top-1/2 ml-1.5 -translate-y-1/2",
+  l: "right-full top-1/2 mr-1.5 -translate-y-1/2",
+  t: "bottom-full left-1/2 mb-1 -translate-x-1/2",
+  b: "top-full left-1/2 mt-1 -translate-x-1/2",
+};
+---
+
+<section id="areas" class="relative isolate overflow-hidden bg-foreground py-20 text-background sm:py-28">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.neighborhood.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-foreground/90 via-foreground/80 to-foreground/90" aria-hidden="true"></div>
+
+  <Container>
+    <SectionHeader
+      eyebrow="Where we work"
+      heading="Proudly serving Decatur"
+      accent="and beyond."
+      lead="Our home base is in Somerville, about 13 miles from Decatur. From there we cover Huntsville and the towns all around."
+      tone="dark"
+      width="wide"
+    />
+
+    <div class="grid gap-5 lg:grid-cols-12" {...reveal({ delay: 150 })}>
+      <figure class="overflow-hidden rounded-2xl bg-background text-foreground ring-1 ring-background/15 lg:col-span-7">
+        <div class="relative w-full overflow-hidden" style={`aspect-ratio: ${milesWide.toFixed(1)} / ${milesTall.toFixed(1)}`} role="img" aria-label="A map of the towns we serve around our home base in Somerville, Alabama">
+          {[30, 20, 10].map((miles) => (
+            <span
+              class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent-foreground/35 bg-accent/50"
+              style={`left:${x(base.lon)}%; top:${y(base.lat)}%; width:${((miles * 2) / milesWide) * 100}%; height:${((miles * 2) / milesTall) * 100}%`}
+            ></span>
+          ))}
+          {towns.map((town) => {
+            const place = places[town];
+            const home = town === "Somerville";
+            return (
+              <span class="absolute" style={`left:${x(place.lon)}%; top:${y(place.lat)}%`}>
+                <span class:list={["absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background", home ? "size-4 bg-primary" : place.big ? "size-3 bg-foreground" : "size-2.5 bg-accent-foreground"]}></span>
+                <span class="absolute size-0">
+                  <span class="absolute -left-2 -top-2 size-4">
+                    <span class:list={["absolute whitespace-nowrap leading-none", labelSide[place.side], home ? "text-xs font-bold text-primary sm:text-sm" : place.big ? "text-xs font-bold sm:text-sm" : "text-[0.65rem] font-semibold text-foreground/80 sm:text-xs"]}>{town}</span>
+                  </span>
+                </span>
+              </span>
+            );
+          })}
+        </div>
+        <figcaption class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border bg-card px-5 py-3.5 text-xs font-medium text-muted-foreground">
+          <span class="inline-flex items-center gap-2"><span class="size-3 rounded-full bg-primary" aria-hidden="true"></span> Our home base</span>
+          <span>Rings mark 10, 20 and 30 miles</span>
+        </figcaption>
+      </figure>
+
+      <div class="flex flex-col rounded-2xl bg-foreground/60 p-6 ring-1 ring-background/15 backdrop-blur-md sm:p-8 lg:col-span-5">
+        <h3 class="flex items-center gap-2.5 text-2xl tracking-tight"><Icon name="map" class="size-5 text-accent" /> Towns we serve</h3>
+        <p class="mt-2 text-sm text-background/80">Tap your town to start a quote.</p>
+        <ul class="mt-5 flex flex-wrap gap-2" role="list">
+          {towns.map((town) => (
+            <li>
+              <button type="button" data-quote-open data-quote-from="Town list" data-quote-town={town} class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-background/10 px-4 text-sm font-medium ring-1 ring-background/20 transition hover:bg-background hover:text-primary">{town}</button>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-auto border-t border-background/15 pt-5 text-sm/relaxed text-background/80 max-lg:mt-6">Don't see your town? We go to a lot of small towns that aren't on this list. Call and ask.</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold" role="list">
+          <li><a href={phoneHref} class="inline-flex min-h-11 items-center gap-2 hover:text-accent"><Icon name="phone" class="size-4 text-accent" /> {business.phone} Decatur</a></li>
+          <li><a href={telHref(business.phoneHuntsville)} class="inline-flex min-h-11 items-center gap-2 hover:text-accent"><Icon name="phone" class="size-4 text-accent" /> {business.phoneHuntsville} Huntsville</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 text-center">
+      <PillButton quote={{ from: "Service area button" }} variant="light" size="md" iconRight="arrow">Get a quote in my town</PillButton>
+    </div>
+  </Container>
+</section>
