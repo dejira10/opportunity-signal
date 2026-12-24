@@ -1,6 +1,6 @@
 ---
 /**
- * CookieNotice — a small, quiet consent card in the bottom-left corner (above
+ * CookieNotice — a small, quiet one row consent card in the bottom-left corner (above
  * the floating action bar on phones). One sentence, a link to the privacy
  * policy, and Decline and Accept as two buttons of the same size and look:
  * declining is as easy as accepting.
@@ -38,25 +38,25 @@
   role="region"
   aria-label="Cookie notice"
   hidden
-  class="cookie-notice fixed z-50 inset-x-3 bottom-20 sm:inset-x-auto sm:left-5 sm:max-w-sm lg:bottom-5 rounded-2xl bg-card text-foreground ring-1 ring-border shadow-lg p-3 sm:p-4"
+  class="cookie-notice fixed z-50 inset-x-3 bottom-20 sm:inset-x-auto sm:left-5 lg:bottom-2 xl:left-8 flex flex-wrap items-center gap-x-4 rounded-2xl bg-card text-foreground ring-1 ring-border shadow-lg py-1.5 pl-4 pr-2"
 >
-  <p class="text-sm/relaxed text-muted-foreground">
-    Cookies help us see how this site is used.{" "}
+  <p class="flex-1 text-sm leading-snug text-muted-foreground">
+    <span class="max-sm:hidden">Cookies help us see how this site is used.</span><span class="sm:hidden">We use cookies.</span>{" "}
     <a href="/privacy-policy" class="font-semibold text-foreground underline underline-offset-2 hover:text-primary transition-colors">Privacy policy</a>
   </p>
-  <p data-cookie-current hidden class="mt-2 text-xs text-muted-foreground"></p>
-  <div class="mt-2 flex items-center justify-end gap-2">
+  <p data-cookie-current hidden class="order-last basis-full pb-1 text-xs text-muted-foreground"></p>
+  <div class="flex shrink-0 items-center gap-1.5">
     <button
       type="button"
       data-cookie-choice="declined"
-      class="min-h-10 px-4 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="min-h-10 px-3.5 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       Decline
     </button>
     <button
       type="button"
       data-cookie-choice="accepted"
-      class="min-h-10 px-4 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="min-h-10 px-3.5 py-1.5 rounded-full text-sm font-semibold text-foreground ring-1 ring-border hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       Accept
     </button>
