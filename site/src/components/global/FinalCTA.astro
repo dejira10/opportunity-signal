@@ -1,0 +1,38 @@
+---
+/** The closer on every page (Layout): one line, the call button, the short form. */
+import { business, photos } from "@/data/business";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import ContactForm from "@/components/global/ContactForm.astro";
+import { phoneHref } from "@/lib/contact";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal } from "@/lib/reveal";
+---
+
+<section class="border-t border-border bg-background py-10" aria-label="Brands we install">
+  <Container>
+    <div class="flex flex-col items-center gap-x-10 gap-y-5 lg:flex-row lg:justify-between">
+      <p class="shrink-0 text-xs font-semibold uppercase tracking-[0.2em] text-accent-foreground">Brands we install</p>
+      <ul class="flex flex-wrap items-center justify-center gap-x-9 gap-y-3" role="list">
+        {business.brands.map((brand) => <li class="font-heading text-xl text-foreground/80">{brand}</li>)}
+      </ul>
+    </div>
+  </Container>
+</section>
+
+<section class="relative isolate overflow-hidden bg-foreground text-background">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.oakStreet.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/92 via-foreground/75 to-foreground/40" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-foreground/50 lg:hidden" aria-hidden="true"></div>
+  <Container class="py-20 sm:py-28">
+    <div class="grid items-center gap-12 lg:grid-cols-[1fr_29rem] lg:gap-16">
+      <div>
+        <SectionHeader eyebrow="Free estimates" heading="Let’s make yours the best looking house" accent="on the street." size="display" tone="dark" align="left" gap="none" />
+        <p class="mt-6 max-w-lg text-lg/relaxed text-background/95" {...reveal({ delay: 150 })}>Estimates are free anywhere in Mobile, Baldwin County and the Mississippi side of the line.</p>
+        <a href={phoneHref} class="mt-8 inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-background/10 px-7 py-4 text-base font-semibold ring-1 ring-background/40 backdrop-blur-sm transition-colors hover:bg-background/20"><Icon name="phone" class="size-5 text-accent" stroke={2} /> Call {business.phone}</a>
+      </div>
+      <ContactForm />
+    </div>
+  </Container>
+</section>

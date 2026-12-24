@@ -1,0 +1,44 @@
+---
+/** The home page, top to bottom. The closing call to action and the footer come with Layout. */
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/home/Hero.astro";
+import AreaMarquee from "@/components/home/AreaMarquee.astro";
+import WhyThem from "@/components/home/WhyThem.astro";
+import ServiceCards from "@/components/home/ServiceCards.astro";
+import FeatureBand from "@/components/home/FeatureBand.astro";
+import WhoWeServe from "@/components/home/WhoWeServe.astro";
+import RecentWork from "@/components/home/RecentWork.astro";
+import ReviewsBand from "@/components/home/ReviewsBand.astro";
+import ProcessSteps from "@/components/home/ProcessSteps.astro";
+import ServiceArea from "@/components/home/ServiceArea.astro";
+import FAQ from "@/components/home/FAQ.astro";
+import { business, photos } from "@/data/business";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: business.faqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+---
+
+<Layout>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={photos.heroBay.src} fetchpriority="high" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <Hero />
+  <AreaMarquee />
+  <WhyThem />
+  <ServiceCards />
+  <FeatureBand />
+  <WhoWeServe />
+  <RecentWork />
+  <ReviewsBand />
+  <ProcessSteps />
+  <ServiceArea />
+  <FAQ />
+</Layout>

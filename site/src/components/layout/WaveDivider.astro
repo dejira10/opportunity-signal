@@ -1,0 +1,34 @@
+---
+/**
+ * WaveDivider — the curved edge between two bands. The curve is filled with
+ * the tone of the band it belongs to (`fill`); the space outside the curve is
+ * the tone of the band it meets (`edge`), so there is no seam on either side.
+ *
+ *   "down"  the curve dips into the band below: place it ABOVE that band
+ *   "up"    the curve rises into the band above: place it BELOW that band
+ *
+ * Section renders one for you from its `wave` prop; use it directly only for
+ * an edge Section cannot express.
+ */
+import type { Tone } from "./tone";
+import { toneBackground, toneFill } from "./tone";
+
+interface Props {
+  direction?: "down" | "up";
+  /** The band the curve belongs to. */
+  fill?: Tone;
+  /** The band the curve meets. */
+  edge?: Tone;
+  heightClass?: string;
+}
+
+const { direction = "down", fill = "brand", edge = "page", heightClass = "h-12 lg:h-16" } = Astro.props;
+
+const path = direction === "down" ? "M0,0 C280,80 720,80 1440,0 L1440,80 L0,80 Z" : "M0,80 C280,0 720,0 1440,80 L1440,0 L0,0 Z";
+---
+
+<div class:list={["w-full overflow-hidden leading-none", heightClass, toneBackground(edge)]} aria-hidden="true">
+  <svg class:list={["block size-full", toneFill(fill)]} viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d={path} fill="currentColor" />
+  </svg>
+</div>

@@ -1,0 +1,29 @@
+---
+/** How it works: four steps, then the button that starts the first one. */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { stagger } from "@/lib/reveal";
+---
+
+<Section tone="page" id="how-it-works">
+  <SectionHeader eyebrow="How it works" heading="From first tap" accent="to finished house." />
+  <ol class="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4" role="list">
+    {business.steps.map((step, i) => (
+      <li class="flex gap-5 lg:flex-col lg:gap-0" {...stagger(i)}>
+        <div class="flex shrink-0 items-center gap-4 self-start lg:self-auto">
+          <span class="grid size-15 place-items-center rounded-2xl bg-foreground text-accent"><Icon name={step.icon} class="size-7" stroke={1.4} /></span>
+          <span class="hidden h-px flex-1 bg-foreground/20 lg:block" aria-hidden="true"></span>
+        </div>
+        <div class="lg:mt-6">
+          <p class="font-heading text-lg italic text-accent-foreground">Step {i + 1}</p>
+          <h3 class="text-2xl font-normal leading-tight tracking-tight">{step.title}</h3>
+          <p class="mt-2 text-base/relaxed text-muted-foreground">{step.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="mt-12 text-center"><QuoteButton from="How it works, start step one" variant="dark">Start step one</QuoteButton></div>
+</Section>

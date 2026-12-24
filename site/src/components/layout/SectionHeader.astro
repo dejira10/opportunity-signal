@@ -1,0 +1,105 @@
+---
+/**
+ * SectionHeader — heading, an optional accent and an optional lead, at the
+ * top of a section. This template writes no eyebrow over a heading: the
+ * heading says what the section is (`eyebrow` stays in the API every
+ * template shares, unused here). Centered by default in a reading-width column;
+ * `align="left"` for a header that sits beside content or above a row with a
+ * button on its right (the `action` slot).
+ *
+ * The accent is this template's signature: an italic phrase that finishes the
+ * heading on the same line ("Built to last. *Priced to be fair.*"), in the
+ * clay on a light band and the pale sage on a dark one.
+ *
+ * Colors come from the section's tone. The heading has no color class of its
+ * own, so it takes the section's text color. A heading with markup inside
+ * goes in the `heading` slot instead of the prop.
+ */
+import Eyebrow from "@/components/ui/Eyebrow.astro";
+import Heading from "./Heading.astro";
+import type { Tone } from "./tone";
+import { isInverted } from "./tone";
+import { reveal, type RevealFrom } from "@/lib/reveal";
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string;
+  /** An italic phrase that finishes the heading, in the accent color. */
+  accent?: string | null;
+  /** A sentence under the heading. */
+  lead?: string | null;
+  align?: "center" | "left";
+  /** The column the header fits in: wide for a long heading over a reading-width body. */
+  width?: "wide" | "prose" | "narrow";
+  tone?: Tone;
+  /** The heading's size; `display` for the biggest banners. */
+  size?: "section" | "display";
+  /** Space below the header. */
+  gap?: "none" | "default" | "large";
+  /** Where the header's lines slide in from. */
+  from?: RevealFrom;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  accent,
+  lead,
+  align = "center",
+  width = "prose",
+  tone = "page",
+  size = "section",
+  gap = "default",
+  from = "up",
+  class: className,
+} = Astro.props;
+
+const centered = align === "center";
+const inverted = isInverted(tone);
+const hasHeading = heading !== undefined || Astro.slots.has("heading");
+const hasAction = Astro.slots.has("action");
+const columnClass = { wide: "max-w-4xl", prose: "max-w-3xl", narrow: "max-w-2xl" }[width];
+const gapClass = { none: "", default: "mb-12 sm:mb-14", large: "mb-14 sm:mb-20" }[gap];
+// Text on the brand band is never faded (it falls under 4.5:1); on the dark
+// band the clay is display-size only, so the accent there is the pale sage.
+const leadClass = { page: "text-muted-foreground", card: "text-muted-foreground", brand: "text-primary-foreground", dark: "text-background/80" }[tone];
+const accentClass = { page: "text-accent-foreground", card: "text-accent-foreground", brand: "text-primary-foreground", dark: "text-accent" }[tone];
+---
+
+<div
+  class:list={[
+    gapClass,
+    hasAction && !centered && "flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between",
+    className,
+  ]}
+>
+  <div class:list={[columnClass, centered && "mx-auto text-center"]}>
+    {eyebrow && (
+      <Eyebrow
+        variant="line"
+        align={centered ? "center" : "left"}
+        tone={inverted ? "inverted" : "default"}
+        label={eyebrow}
+        class="mb-4"
+        {...reveal({ from })}
+      />
+    )}
+    {hasHeading && (
+      <Heading as="h2" size={size} {...reveal({ from, delay: 100 })}>
+        <slot name="heading">{heading}</slot>
+        {accent && <>{" "}<span class:list={["italic", accentClass]}>{accent}</span></>}
+      </Heading>
+    )}
+    {lead && (
+      <p class:list={["mt-5 text-lg/relaxed", leadClass, centered && "mx-auto max-w-2xl"]} {...reveal({ from, delay: 200 })}>
+        {lead}
+      </p>
+    )}
+  </div>
+  {hasAction && (
+    <div class:list={["flex flex-wrap gap-3", centered ? "mt-8 justify-center" : "shrink-0"]} {...reveal({ from, delay: 250 })}>
+      <slot name="action" />
+    </div>
+  )}
+</div>

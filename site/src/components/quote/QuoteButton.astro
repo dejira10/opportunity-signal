@@ -1,0 +1,48 @@
+---
+/**
+ * QuoteButton: opens the quote quiz in the pop-up (QuoteDialog, in Layout).
+ *
+ * `service` / `town` answer that question ahead of time, so the quiz skips it
+ * and still sends it. `start="town"` asks the town first ("Check my address").
+ * `from` is saved with the lead: which button brought it in.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import type { QuizService, QuizTown } from "@/data/business";
+
+interface Props {
+  from: string;
+  service?: QuizService;
+  town?: QuizTown;
+  start?: "town";
+  variant?: "gold" | "dark" | "glass" | "outline" | "bare";
+  size?: "sm" | "md" | "lg";
+  arrow?: boolean;
+  class?: string;
+  "aria-label"?: string;
+}
+
+const { from, service, town, start, variant = "gold", size = "lg", arrow = true, class: className, "aria-label": ariaLabel } = Astro.props;
+
+const SIZE = { sm: "gap-2 px-5 py-2.5 text-sm", md: "gap-2 px-6 py-3.5 text-[0.95rem]", lg: "gap-2.5 px-7 py-4 text-base" }[size];
+const VARIANT = {
+  gold: "bg-accent text-foreground shadow-lg shadow-foreground/15 hover:bg-accent/90",
+  dark: "bg-foreground text-background hover:bg-primary",
+  glass: "bg-background/10 text-background ring-1 ring-background/30 backdrop-blur-sm hover:bg-background/20",
+  outline: "text-foreground ring-1 ring-foreground/20 hover:bg-foreground hover:text-background",
+}[variant === "bare" ? "gold" : variant];
+---
+
+<button
+  type="button"
+  data-quote-open
+  data-from={from}
+  data-service={service}
+  data-town={town}
+  data-start={start}
+  aria-haspopup="dialog"
+  aria-label={ariaLabel}
+  class:list={["cursor-pointer", variant === "bare" ? "" : ["inline-flex items-center justify-center rounded-full font-semibold transition-colors", SIZE, VARIANT], className]}
+>
+  <slot />
+  {variant !== "bare" && arrow && <Icon name="arrowRight" class="size-4" stroke={2} />}
+</button>

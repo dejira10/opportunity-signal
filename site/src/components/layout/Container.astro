@@ -1,0 +1,27 @@
+---
+/**
+ * Container — centers content at one of four widths, with the page gutters.
+ * A narrower column inside a section is a SectionHeader or a `max-w-*` on
+ * the content, never a second Container. `flush` drops the gutters below
+ * `lg` for a panel that should run edge to edge on a phone.
+ */
+interface Props {
+  /** page: the site's full width. content: banners and CTAs. prose: reading columns. narrow: short headers. */
+  width?: "page" | "content" | "prose" | "narrow";
+  flush?: boolean;
+  class?: string;
+}
+
+const { width = "page", flush = false, class: className } = Astro.props;
+
+const WIDTH = {
+  page: "max-w-7xl",
+  content: "max-w-5xl",
+  prose: "max-w-3xl",
+  narrow: "max-w-2xl",
+}[width];
+---
+
+<div class:list={[WIDTH, "mx-auto", flush ? "lg:px-10" : "px-6 lg:px-10", className]}>
+  <slot />
+</div>

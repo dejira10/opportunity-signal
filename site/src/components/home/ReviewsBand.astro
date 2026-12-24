@@ -1,0 +1,51 @@
+---
+/**
+ * Their Google reviews on the dark band, word for word. Five of the twelve
+ * have kind words in them, so five are shown; the rating beside them is the
+ * real average of all twelve.
+ */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import GoogleLogo from "@/components/ui/GoogleLogo.astro";
+import RatingStars from "@/components/ui/RatingStars.astro";
+import StarRating from "@/components/ui/StarRating.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { reveal, stagger } from "@/lib/reveal";
+const { rating, total, url, items } = business.reviews;
+---
+
+<Section tone="dark" id="reviews" class="overflow-hidden">
+  <div class="grid items-end gap-9 lg:grid-cols-[1fr_auto]">
+    <SectionHeader eyebrow="Google reviews" heading="Mobile neighbors keep it" accent="short and sweet." tone="dark" align="left" gap="none" />
+    <a href={url} target="_blank" rel="noopener" class="flex items-center gap-5 justify-self-start rounded-2xl bg-background/8 p-5 pr-7 ring-1 ring-background/20 transition-colors hover:bg-background/12" {...reveal({ delay: 150 })}>
+      <span class="grid size-14 shrink-0 place-items-center rounded-full bg-card"><GoogleLogo class="size-8" /></span>
+      <span>
+        <span class="flex items-center gap-3"><span class="font-heading text-5xl font-light leading-none">{rating.toFixed(1)}</span> <RatingStars rating={rating} starClass="size-5" /></span>
+        <span class="mt-1.5 block text-sm text-background/90">from {total} Google reviews</span>
+      </span>
+    </a>
+  </div>
+
+  <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5" role="list">
+    {items.map((review, i) => (
+      <li class:list={[i < 1 ? "sm:col-span-2 lg:col-span-6" : "", i > 0 && i < 3 ? "lg:col-span-3" : "", i > 2 ? "lg:col-span-3" : ""]} {...stagger(i % 3)}>
+        <figure class:list={["flex h-full flex-col rounded-2xl bg-card p-6 text-foreground shadow-xl shadow-foreground/20 sm:p-7", i === 0 && "lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:p-10"]}>
+          <div>
+            <StarRating count={review.rating} class="flex gap-0.5" starClass="size-5" />
+            <blockquote class:list={["mt-4 font-heading font-light leading-snug", i === 0 ? "text-2xl sm:text-[2rem]" : "text-xl sm:text-2xl"]}>“{review.text}”</blockquote>
+          </div>
+          <figcaption class="mt-auto flex shrink-0 items-center gap-3 pt-6 lg:pt-5">
+            <span class="grid size-11 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground" aria-hidden="true">{review.initials}</span>
+            <span><span class="block font-semibold leading-tight">{review.name}</span><span class="block text-sm text-muted-foreground">Google review</span></span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mt-11 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+    <QuoteButton from="Reviews, join them" size="md">Join them, get your quote</QuoteButton>
+    <a href={url} target="_blank" rel="noopener" class="font-semibold underline decoration-accent decoration-2 underline-offset-8 hover:text-accent">See more reviews</a>
+  </div>
+</Section>

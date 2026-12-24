@@ -1,0 +1,45 @@
+---
+/** Their own project photos, from their website's gallery. */
+import { beforeAfter, business, work } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { stagger } from "@/lib/reveal";
+---
+
+<Section tone="page" id="gallery">
+  <SectionHeader eyebrow="Our work" heading="Real houses. Real Gulf Coast." accent="No stock photos." lead="Same houses, before and after. Then a few more jobs from around here." align="left" width="wide">
+    <a slot="action" href={business.facebook} target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[0.95rem] font-semibold ring-1 ring-foreground/20 transition-colors hover:bg-foreground hover:text-background">
+      <Icon name="facebook" class="size-4" /> More on Facebook
+    </a>
+  </SectionHeader>
+  <ul class="mb-14 grid gap-5 lg:grid-cols-3 lg:gap-6" role="list">
+    {beforeAfter.map((job, i) => (
+      <li class="rounded-2xl bg-card p-3 shadow-md shadow-foreground/5 ring-1 ring-border" {...stagger(i)}>
+        <div class="grid grid-cols-2 gap-3">
+          {[{ label: "Before", photo: job.before }, { label: "After", photo: job.after }].map(({ label, photo }) => (
+            <figure>
+              <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" class="aspect-[4/5] w-full rounded-xl object-cover" />
+              <figcaption class:list={["mt-2 text-center text-xs font-semibold uppercase tracking-[0.18em]", label === "After" ? "text-accent-foreground" : "text-muted-foreground"]}>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="px-2 pb-2 pt-4">
+          <h3 class="text-2xl font-normal leading-tight tracking-tight">{job.title}</h3>
+          <p class="mt-1 text-base/relaxed text-muted-foreground">{job.caption}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="columns-2 gap-4 lg:columns-4 lg:gap-5" role="list">
+    {work.map((photo, i) => (
+      <li class="mb-6 break-inside-avoid" {...stagger(i % 4)}>
+        <figure>
+          <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" class="h-auto w-full rounded-2xl shadow-md shadow-foreground/10" />
+          <figcaption class="mt-2 text-sm leading-snug text-muted-foreground">{photo.caption}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</Section>

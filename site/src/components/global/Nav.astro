@@ -1,0 +1,374 @@
+---
+/**
+ * The site header, on every page (Layout.astro): their logo, the menu, the
+ * phone and the gold quote button. Clear over the dark hero, solid once the
+ * page scrolls or a menu opens. Below lg: a slide out menu, plus a bar fixed
+ * to the bottom with Call and Instant Quote.
+ *
+ * The site is one page for now, so menu items jump to its sections. A town in
+ * the menu opens the quote with that town already set.
+ */
+import { business, type QuizTown } from "@/data/business";
+import { phoneHref } from "@/lib/contact";
+import { MAIN_CONTENT_ID } from "@/lib/a11y";
+import Icon from "@/components/ui/Icon.astro";
+import Logo from "@/components/ui/Logo.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+
+interface Child {
+  label: string;
+  href?: string;
+  town?: QuizTown;
+}
+interface Item {
+  label: string;
+  href: string;
+  children?: Child[];
+}
+
+const nav: Item[] = [
+  { label: "Services", href: "/#services", children: business.services.map((service) => ({ label: service.name, href: `/#${service.slug}` })) },
+  {
+    label: "Service Areas",
+    href: "/#service-areas",
+    children: [{ label: "See the whole area", href: "/#service-areas" }, ...business.areaGroups.flatMap((group) => group.towns.map((town) => ({ label: town.label, town: town.quiz })))],
+  },
+  { label: "Who We Serve", href: "/#who-we-serve" },
+  { label: "Gallery", href: "/#gallery" },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "About", href: "/#about" },
+  { label: "FAQ", href: "/#faq" },
+];
+const { phone } = business;
+const idFor = (scope: "desk" | "mob", i: number) => `nav-${scope}-${i}`;
+
+// Light over the hero, dark once the header is solid.
+const ink = "text-background group-data-[solid]/nav:text-foreground";
+const hoverWash = "hover:bg-background/10 group-data-[solid]/nav:hover:bg-foreground/5";
+const childClass = "flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-[0.95rem] text-foreground transition-colors hover:bg-background";
+---
+
+<a href={`#${MAIN_CONTENT_ID}`} class="fixed left-0 top-0 z-[100] -translate-y-full rounded-br-lg bg-accent px-5 py-3 text-sm font-semibold text-foreground transition-transform focus:translate-y-0">Skip to main content</a>
+
+{/* The cookie card (Layout), right after the skip link in the tab order. */}
+<slot />
+
+<div class="fixed inset-x-0 top-0 z-50">
+  <header
+    data-navbar
+    data-over-dark
+    class="group/nav transition-colors duration-300 data-[solid]:bg-card/97 data-[solid]:shadow-[0_1px_0_0] data-[solid]:shadow-border data-[solid]:backdrop-blur-md"
+  >
+    <div class="relative mx-auto flex h-18 max-w-[88rem] items-center gap-4 px-4 sm:px-6 xl:gap-6">
+      <a href="/" class="shrink-0 rounded-lg" aria-label={`${business.name}, home`}><Logo nameClass={ink} /></a>
+
+      <nav class="mx-auto hidden items-center lg:flex" aria-label="Main navigation">
+        {nav.map((item, i) => {
+          const { children } = item;
+          return children ? (
+            <div data-dropdown class="relative">
+              <button type="button" data-dropdown-trigger aria-expanded="false" aria-controls={idFor("desk", i)} class:list={["inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.95rem] font-medium transition-colors xl:px-3", ink, hoverWash]}>
+                {item.label}
+                <Icon name="chevronDown" class="size-4 transition-transform duration-200 [[aria-expanded=true]>&]:rotate-180" stroke={2} />
+              </button>
+              <div id={idFor("desk", i)} data-dropdown-menu class="invisible absolute left-0 top-full -translate-y-1 pt-3 opacity-0 transition-all duration-200">
+                <ul class="w-72 rounded-2xl bg-card p-2 shadow-2xl ring-1 ring-border" role="list">
+                  {children.map((child) => (
+                    <li>{child.town ? <QuoteButton from={`${child.label}, menu`} town={child.town} variant="bare" class={childClass}>{child.label}</QuoteButton> : <a href={child.href} class={childClass}>{child.label}</a>}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <a href={item.href} class:list={["whitespace-nowrap rounded-full px-2.5 py-2 text-[0.95rem] font-medium transition-colors xl:px-3", ink, hoverWash]}>{item.label}</a>
+          );
+        })}
+      </nav>
+
+      <div class="hidden shrink-0 items-center gap-2 lg:flex">
+        <a href={phoneHref} class:list={["inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-semibold transition-colors", ink, hoverWash]}>
+          <Icon name="phone" class="hidden size-4 text-accent group-data-[solid]/nav:text-accent-foreground xl:block" stroke={2} /> {phone}
+        </a>
+        <QuoteButton from="Header" size="sm" arrow={false} class="whitespace-nowrap">{business.ctaLabel}</QuoteButton>
+      </div>
+
+      <button type="button" data-menu-toggle aria-expanded="false" aria-controls="nav-mobile-menu" aria-label="Open menu" class:list={["ml-auto grid size-11 cursor-pointer place-items-center rounded-full transition-colors lg:hidden", ink, hoverWash]}>
+        <Icon name="menu" class="size-6" stroke={1.8} />
+      </button>
+    </div>
+  </header>
+</div>
+
+<!-- Slide out menu (below lg) -->
+<div id="nav-mobile-menu" data-mobile-menu class="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menu" hidden inert>
+  <div data-menu-backdrop class="absolute inset-0 bg-foreground/60 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+  <aside data-menu-panel class="absolute inset-y-0 right-0 flex w-[22rem] max-w-[88vw] translate-x-full flex-col bg-card shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
+    <div class="flex items-center justify-between border-b border-border px-4 py-3">
+      <a href="/" aria-label={`${business.name}, home`}><Logo nameClass="text-foreground" /></a>
+      <button type="button" data-menu-close aria-label="Close menu" class="grid size-11 cursor-pointer place-items-center rounded-full text-foreground hover:bg-foreground/5"><Icon name="close" class="size-5" stroke={2} /></button>
+    </div>
+    <nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Mobile navigation">
+      <ul class="space-y-0.5" role="list">
+        {nav.map((item, i) => {
+          const { children } = item;
+          return children ? (
+            <li>
+              <button type="button" data-accordion-trigger aria-expanded="false" aria-controls={idFor("mob", i)} class="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-3 text-lg font-medium text-foreground hover:bg-foreground/5">
+                {item.label}
+                <Icon name="chevronDown" class="size-5 text-muted-foreground transition-transform duration-200 [[aria-expanded=true]>&]:rotate-180" stroke={2} />
+              </button>
+              <div id={idFor("mob", i)} data-accordion-panel inert>
+                <div>
+                  <ul class="px-2 pb-2" role="list">
+                    {children.map((child) => (
+                      <li>{child.town ? <QuoteButton from={`${child.label}, menu`} town={child.town} variant="bare" class={childClass}>{child.label}</QuoteButton> : <a href={child.href} class={childClass}>{child.label}</a>}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          ) : (
+            <li><a href={item.href} class="block rounded-lg px-3 py-3 text-lg font-medium text-foreground hover:bg-foreground/5">{item.label}</a></li>
+          );
+        })}
+      </ul>
+    </nav>
+    <div class="grid gap-2 border-t border-border p-4">
+      <QuoteButton from="Phone menu" size="md" class="w-full">{business.ctaLabel}</QuoteButton>
+      <a href={phoneHref} class="flex h-12 items-center justify-center gap-2 rounded-full bg-foreground font-semibold text-background"><Icon name="phone" class="size-4 text-accent" stroke={2} /> Call {phone}</a>
+    </div>
+  </aside>
+</div>
+
+<!-- The bar at the bottom of a phone or tablet -->
+<aside data-floating-bar aria-label="Call or start a quote" class="fixed inset-x-0 bottom-0 z-40 border-t border-background/15 bg-foreground/97 px-3 pt-2.5 transition-transform duration-300 lg:hidden" style="padding-bottom: max(0.625rem, env(safe-area-inset-bottom));">
+  <div class="mx-auto grid max-w-md grid-cols-2 gap-2.5">
+    <a href={phoneHref} aria-label={`Call ${phone}`} class="flex h-12 items-center justify-center gap-2 rounded-full bg-background/10 font-semibold text-background ring-1 ring-background/30"><Icon name="phone" class="size-4 text-accent" stroke={2} /> Call</a>
+    <QuoteButton from="Bottom bar" size="sm" class="h-12 w-full text-base">{business.ctaLabel}</QuoteButton>
+  </div>
+</aside>
+
+<style is:global>
+  [data-accordion-panel] {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 200ms ease;
+  }
+  [data-accordion-panel][data-open] {
+    grid-template-rows: 1fr;
+  }
+  [data-accordion-panel] > * {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-dropdown-menu],
+    [data-menu-panel],
+    [data-menu-backdrop],
+    [data-accordion-panel] {
+      transition-duration: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-navbar]");
+  const overDark = header?.hasAttribute("data-over-dark") ?? false;
+  let menusOpen = 0;
+
+  /** Solid once scrolled, or while a menu is open; always solid on a page with a light top. */
+  const paint = () => {
+    if (!header) return;
+    const scrolled = window.scrollY > 24;
+    header.toggleAttribute("data-scrolled", scrolled);
+    if (overDark) header.toggleAttribute("data-solid", scrolled || menusOpen > 0);
+  };
+  window.addEventListener("scroll", paint, { passive: true });
+  paint();
+
+  function trapFocus(container: HTMLElement) {
+    const sel =
+      'a[href]:not([hidden]):not([inert]), button:not([disabled]):not([hidden]):not([inert]), [tabindex]:not([tabindex="-1"]):not([hidden]):not([inert])';
+    function handler(e: KeyboardEvent) {
+      if (e.key !== "Tab") return;
+      // Visible, and not inside a collapsed (inert) section.
+      const focusables = [...container.querySelectorAll<HTMLElement>(sel)].filter(
+        (el) => el.offsetParent !== null && !el.closest("[inert]"),
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    container.addEventListener("keydown", handler);
+    return () => container.removeEventListener("keydown", handler);
+  }
+
+  // ── Desktop dropdowns: hover, click, and the keyboard (arrows, Escape) ──
+  const dropdowns = [...document.querySelectorAll<HTMLElement>("[data-dropdown]")];
+
+  function setOpen(dd: HTMLElement, open: boolean) {
+    const trigger = dd.querySelector<HTMLElement>("[data-dropdown-trigger]");
+    const menu = dd.querySelector<HTMLElement>("[data-dropdown-menu]");
+    const was = dd.hasAttribute("data-open");
+    if (was === open) return;
+    dd.toggleAttribute("data-open", open);
+    trigger?.setAttribute("aria-expanded", String(open));
+    menu?.classList.toggle("invisible", !open);
+    menu?.classList.toggle("opacity-0", !open);
+    menu?.classList.toggle("-translate-y-1", !open);
+    menusOpen += open ? 1 : -1;
+    paint();
+  }
+
+  dropdowns.forEach((dd) => {
+    const trigger = dd.querySelector<HTMLElement>("[data-dropdown-trigger]");
+    const menu = dd.querySelector<HTMLElement>("[data-dropdown-menu]");
+    if (!trigger) return;
+    const triggerEl = trigger;
+    const links = menu ? [...menu.querySelectorAll<HTMLElement>("a, button")] : [];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const open = () => {
+      clearTimeout(timer);
+      dropdowns.forEach((other) => other !== dd && setOpen(other, false));
+      setOpen(dd, true);
+    };
+    const close = () => {
+      timer = setTimeout(() => setOpen(dd, false), 150);
+    };
+    let hovered = false;
+    dd.addEventListener("mouseenter", () => {
+      hovered = true;
+      open();
+    });
+    dd.addEventListener("mouseleave", close);
+    triggerEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      // The hover that came before a mouse click already opened it: that first click keeps it open.
+      if (hovered) open();
+      else if (triggerEl.getAttribute("aria-expanded") === "true") setOpen(dd, false);
+      else open();
+      hovered = false;
+    });
+    triggerEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        open();
+        links[0]?.focus();
+      }
+    });
+    links.forEach((link, i) => {
+      link.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          links[(i + 1) % links.length].focus();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          links[(i - 1 + links.length) % links.length].focus();
+        }
+      });
+    });
+    // Tabbing past a menu closes it, so it never sits open over what has focus.
+    dd.addEventListener("focusout", (e) => {
+      if (!(e.relatedTarget instanceof Node) || !dd.contains(e.relatedTarget)) setOpen(dd, false);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    dropdowns.forEach((dd) => {
+      if (!(e.target instanceof Node) || !dd.contains(e.target)) setOpen(dd, false);
+    });
+  });
+
+  // ── Slide-out menu ──
+  const toggle = document.querySelector<HTMLElement>("[data-menu-toggle]");
+  const sheet = document.querySelector<HTMLElement>("[data-mobile-menu]");
+  const panel = sheet?.querySelector<HTMLElement>("[data-menu-panel]") ?? null;
+  const backdrop = sheet?.querySelector<HTMLElement>("[data-menu-backdrop]") ?? null;
+  let removeTrap: (() => void) | null = null;
+
+  function openMenu() {
+    if (!sheet || !panel || !backdrop) return;
+    sheet.hidden = false;
+    sheet.inert = false;
+    void sheet.offsetHeight;
+    panel.classList.remove("translate-x-full");
+    backdrop.classList.remove("opacity-0");
+    toggle?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    sheet.querySelector<HTMLElement>("[data-menu-close]")?.focus();
+    removeTrap = trapFocus(sheet);
+  }
+
+  function closeMenu(refocus = true) {
+    if (!sheet || !panel || !backdrop) return;
+    panel.classList.add("translate-x-full");
+    backdrop.classList.add("opacity-0");
+    toggle?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    removeTrap?.();
+    removeTrap = null;
+    if (refocus) toggle?.focus();
+    setTimeout(() => {
+      if (toggle?.getAttribute("aria-expanded") !== "true") {
+        sheet.hidden = true;
+        sheet.inert = true;
+      }
+    }, 320);
+  }
+
+  toggle?.addEventListener("click", openMenu);
+  sheet?.querySelector("[data-menu-close]")?.addEventListener("click", () => closeMenu());
+  backdrop?.addEventListener("click", () => closeMenu());
+  sheet?.querySelectorAll("a, [data-quote-open]").forEach((el) => el.addEventListener("click", () => closeMenu(false)));
+  dropdowns.forEach((dd) => dd.querySelectorAll("[data-dropdown-menu] :is(a, button)").forEach((el) => el.addEventListener("click", () => setOpen(dd, false))));
+
+  // Escape closes an open menu wherever focus is, including one opened by
+  // hovering (WCAG 1.4.13); focus inside it goes back to its button.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (toggle?.getAttribute("aria-expanded") === "true") closeMenu();
+    dropdowns.forEach((dd) => {
+      if (!dd.hasAttribute("data-open")) return;
+      const hadFocus = dd.contains(document.activeElement);
+      setOpen(dd, false);
+      if (hadFocus) dd.querySelector<HTMLElement>("[data-dropdown-trigger]")?.focus();
+    });
+  });
+
+  // ── Accordions in the slide-out menu: inert while collapsed ──
+  document.querySelectorAll<HTMLElement>("[data-accordion-trigger]").forEach((trigger) => {
+    const target = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    trigger.addEventListener("click", () => {
+      const open = trigger.getAttribute("aria-expanded") !== "true";
+      trigger.setAttribute("aria-expanded", String(open));
+      if (target) {
+        target.toggleAttribute("data-open", open);
+        target.inert = !open;
+      }
+    });
+  });
+
+  // ── Floating bar: tucks away while a quote form is on screen ──
+  const bar = document.querySelector<HTMLElement>("[data-floating-bar]");
+  const quiet = [...document.querySelectorAll<HTMLElement>("[data-quote-root]")];
+  if (bar && quiet.length > 0 && "IntersectionObserver" in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+        const tucked = visible.size > 0;
+        bar.classList.toggle("translate-y-full", tucked);
+        // Off screen, its links must not take focus either.
+        bar.inert = tucked;
+      },
+      { threshold: 0.15 },
+    );
+    quiet.forEach((el) => io.observe(el));
+  }
+</script>

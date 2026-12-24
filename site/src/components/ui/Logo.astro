@@ -1,0 +1,15 @@
+---
+/** Their own logo on a white tile (it was drawn for white), beside the name. */
+import { business } from "@/data/business";
+interface Props {
+  nameClass?: string;
+}
+const { nameClass = "text-background" } = Astro.props;
+---
+
+<span class="flex items-center gap-3">
+  <span class="shrink-0 overflow-hidden rounded-lg bg-card p-1">
+    <img src="https://assets.heysegment.com/site-assets/VZFDTWRR92NM.webp" alt="Elkins Construction Company logo" width="201" height="128" class="h-11 w-auto" />
+  </span>
+  <span class:list={["hidden font-heading text-[1.3rem] leading-none tracking-tight min-[350px]:block lg:hidden 2xl:block", nameClass]}>{business.name}</span>
+</span>

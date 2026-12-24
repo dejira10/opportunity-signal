@@ -1,0 +1,37 @@
+---
+/** Where they work: the towns their own site names, over the Gulf. */
+import { business, photos } from "@/data/business";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal, stagger } from "@/lib/reveal";
+---
+
+<section id="service-areas" class="relative isolate overflow-hidden bg-foreground text-background">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.gulfBeach.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-br from-foreground/92 via-foreground/65 to-foreground/25" aria-hidden="true"></div>
+  <Container class="py-24 sm:py-32">
+    <SectionHeader eyebrow="Service area" heading="Proudly working" accent="both sides of Mobile Bay." tone="dark" align="left" gap="none" width="wide" />
+    <p class="mt-5 max-w-2xl text-lg/relaxed text-background/95" {...reveal({ delay: 150 })}>
+      Our office is on Schillinger Road in west Mobile. From there we work across the bay, down to the beach and over the state line.
+    </p>
+    <ul class="mt-11 grid gap-4 md:grid-cols-3 lg:gap-5" role="list">
+      {business.areaGroups.map((group, i) => (
+        <li class="rounded-2xl bg-foreground/70 p-6 ring-1 ring-background/25 backdrop-blur-md sm:p-7" {...stagger(i)}>
+          <Icon name={group.icon} class="size-7 text-accent" stroke={1.5} />
+          <h3 class="mt-4 text-2xl font-normal leading-tight">{group.name}</h3>
+          <ul class="mt-4 flex flex-wrap gap-2" role="list">
+            {group.towns.map((town) => (
+              <li>
+                <QuoteButton from={`${town.label} town chip`} town={town.quiz} variant="bare" class="inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium ring-1 ring-background/40 transition-colors hover:bg-accent hover:text-foreground hover:ring-accent" aria-label={`Get a quote in ${town.label}`}>{town.label}</QuoteButton>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-10"><QuoteButton from="Check my address" start="town">Check my address</QuoteButton></div>
+  </Container>
+</section>

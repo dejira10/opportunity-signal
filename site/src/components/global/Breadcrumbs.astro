@@ -1,0 +1,90 @@
+---
+/**
+ * Breadcrumbs, small hierarchy trail near the top of every page
+ * except home. Renders both the visible trail AND a JSON-LD
+ * BreadcrumbList schema block that Google reads for rich-result
+ * search snippets.
+ *
+ * Variants:
+ *   "light" (default) , standalone strip with bg-background, used between
+ *                       Nav and a light-bg hero.
+ *   "overlay"         , transparent background and light-on-dark
+ *                       text, designed to sit INSIDE a dark hero
+ *                       section (so the hero can paint edge-to-edge
+ *                       to the very top of the page with the
+ *                       breadcrumbs floating over it).
+ *
+ * Usage:
+ *   <Breadcrumbs trail={[...]} variant="overlay" />
+ *
+ * "Home" is always prepended automatically, don't include it in the
+ * trail prop. The last item in the trail is rendered as the current
+ * page (not a link).
+ */
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  trail: Crumb[];
+  variant?: "light" | "overlay";
+  /** false when the caller already places it in a Container (PageHero does). */
+  contained?: boolean;
+}
+
+const { trail, variant = "light", contained = true } = Astro.props;
+
+const allCrumbs: Crumb[] = [{ label: "Home", href: "/" }, ...trail];
+
+// Build JSON-LD BreadcrumbList, Google uses this to render breadcrumb
+// trails in search snippets instead of raw URLs.
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: allCrumbs.map((crumb, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: crumb.label,
+    item: new URL(crumb.href, siteUrl).href,
+  })),
+};
+
+const isOverlay = variant === "overlay";
+const navClass = isOverlay ? "" : "bg-background border-b border-border";
+const olTextClass = isOverlay ? "text-background/85" : "text-muted-foreground";
+const linkHoverClass = isOverlay ? "hover:text-background focus-visible:outline-background" : "hover:text-primary focus-visible:outline-ring";
+const currentClass = isOverlay ? "text-background" : "text-foreground";
+const sepClass = isOverlay ? "text-background/60" : "text-muted-foreground";
+---
+
+<nav aria-label="Breadcrumb" class:list={[navClass]}>
+  <div class:list={[contained && "mx-auto max-w-7xl px-6 py-3 lg:px-10"]}>
+    <ol class:list={["flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium", olTextClass]} role="list">
+      {allCrumbs.map((crumb, i) => {
+        const isLast = i === allCrumbs.length - 1;
+        return (
+          <>
+            <li>
+              {isLast ? (
+                <span class={currentClass} aria-current="page">{crumb.label}</span>
+              ) : (
+                <a href={crumb.href} class:list={["rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2", linkHoverClass]}>
+                  {crumb.label}
+                </a>
+              )}
+            </li>
+            {!isLast && <li aria-hidden="true" class={sepClass}>/</li>}
+          </>
+        );
+      })}
+    </ol>
+  </div>
+</nav>
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify(schema)}
+/>

@@ -1,0 +1,15 @@
+---
+/** Five stars filled to the real average, so 4.3 looks like 4.3 and not 5. */
+import StarRating from "@/components/ui/StarRating.astro";
+interface Props {
+  rating: number;
+  starClass?: string;
+  class?: string;
+}
+const { rating, starClass = "size-4", class: className } = Astro.props;
+---
+
+<span class:list={["relative inline-block align-middle", className]} role="img" aria-label={`${rating} out of 5 stars on Google`}>
+  <span class="block opacity-30 grayscale" aria-hidden="true"><StarRating class="flex" starClass={`${starClass} shrink-0`} /></span>
+  <span class="absolute inset-y-0 left-0 overflow-hidden" style={`width:${(rating / 5) * 100}%`} aria-hidden="true"><StarRating class="flex w-max" starClass={`${starClass} shrink-0`} /></span>
+</span>

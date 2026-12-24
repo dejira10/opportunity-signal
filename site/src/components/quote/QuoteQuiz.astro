@@ -1,0 +1,236 @@
+---
+/**
+ * QuoteQuiz: the lead quiz. One question at a time, big tappable answers, the
+ * name and phone at the very end, then a thank you in the same card.
+ *
+ * The home hero shows one copy open at step 1; QuoteDialog holds another for
+ * every other quote button. Both run src/scripts/quote-quiz.ts and send the
+ * same submission (quizLead), and when one is sent they all say thank you.
+ *
+ * The answers are the options of the quizLead submission, word for word.
+ */
+import { business, QUIZ_PROPERTIES, QUIZ_TIMINGS, QUIZ_TOWNS } from "@/data/business";
+import Icon from "@/components/ui/Icon.astro";
+import { phoneHref } from "@/lib/contact";
+
+interface Props {
+  id: string;
+  /** Which button the lead came from, when no button opened it (the hero's own copy). */
+  from?: string;
+  inDialog?: boolean;
+}
+
+const { id, from = "Quote pop-up", inDialog = false } = Astro.props;
+
+interface Option {
+  value: string;
+  label: string;
+  icon?: string;
+}
+interface Question {
+  name: string;
+  title: string;
+  options: Option[];
+}
+
+const questions: Question[] = [
+  {
+    name: "service",
+    title: "What can we help you with?",
+    options: [
+      ...business.services.map((service) => ({ value: service.quiz, label: service.quiz, icon: service.icon })),
+      { value: "Something else", label: "Something else", icon: "dots" },
+    ],
+  },
+  { name: "property", title: "What kind of property is it?", options: QUIZ_PROPERTIES.map((value, i) => ({ value, label: value, icon: ["home", "sun", "blueprint", "clipboard"][i] })) },
+  { name: "timing", title: "How soon do you want it done?", options: QUIZ_TIMINGS.map((value) => ({ value, label: value })) },
+  { name: "town", title: "Where is the property?", options: QUIZ_TOWNS.map((value) => ({ value, label: value })) },
+];
+
+const inputClass =
+  "mt-1 w-full rounded-lg bg-background/60 px-3.5 py-2.5 text-base text-foreground ring-1 ring-foreground/25 transition-shadow focus:outline-none focus:ring-2 focus:ring-ring aria-invalid:ring-2 aria-invalid:ring-accent-foreground short:py-2 short:text-[0.95rem]";
+const errorClass = "text-sm font-medium text-accent-foreground empty:hidden";
+---
+
+<div
+  id={id}
+  data-quiz
+  data-quote-root={inDialog ? undefined : ""}
+  data-from={from}
+  class:list={[
+    "relative overflow-hidden rounded-2xl bg-card text-left text-foreground shadow-2xl ring-1 ring-foreground/5",
+    "p-5 sm:p-7 short:px-6 short:py-5 squat:py-4",
+  ]}
+>
+  <div data-quiz-head>
+    <p class:list={["text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-foreground squat:hidden", inDialog && "pr-10"]}>Free estimate</p>
+    <h2 id={`${id}-title`} class:list={["mt-1 text-[1.6rem] font-light leading-tight tracking-tight sm:text-[1.85rem] short:text-[1.6rem] squat:mt-0 squat:text-[1.45rem]", inDialog && "pr-10"]}>
+      Get your free quote <span class="whitespace-nowrap italic text-accent-foreground">in 30 seconds.</span>
+    </h2>
+    <div class="mt-4 flex items-center gap-3 short:mt-3 squat:mt-2">
+      <button
+        type="button"
+        data-quiz-back
+        hidden
+        class="-ml-2 inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-sm font-semibold text-foreground hover:bg-background squat:h-8 [&[hidden]]:hidden"
+      >
+        <Icon name="arrowLeft" class="size-4" stroke={2} /> Back
+      </button>
+      <div
+        class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label="Quote progress"
+        aria-valuemin="1"
+        aria-valuemax="5"
+        aria-valuenow="1"
+        data-quiz-progress
+      >
+        <div data-quiz-bar class="h-full origin-left rounded-full bg-accent transition-transform duration-500 motion-reduce:transition-none" style="transform: scaleX(0.2)"></div>
+      </div>
+      <span data-quiz-count class="shrink-0 py-1.5 text-xs font-medium text-muted-foreground squat:py-1">Step 1 of 5</span>
+    </div>
+  </div>
+
+  <div data-quiz-steps class="mt-3 short:mt-2 squat:mt-1.5">
+    {questions.map((question, q) => (
+      <div data-step={question.name} data-off={q === 0 ? undefined : ""} inert={q !== 0} role="group" aria-labelledby={`${id}-${question.name}`}>
+        <h3 id={`${id}-${question.name}`} tabindex="-1" class="text-lg font-normal leading-snug outline-none sm:text-xl short:text-lg">{question.title}</h3>
+        <ul
+          class:list={[
+            "mt-3 grid grid-cols-2 gap-2 short:mt-2.5 squat:mt-2",
+            question.name === "town" && "short:grid-cols-3",
+            (question.name === "timing" || question.name === "property") && "gap-2.5",
+          ]}
+          role="list"
+        >
+          {question.options.map((option, i) => (
+            <li class:list={[question.name === "service" && i === question.options.length - 1 && "col-span-2"]}>
+              <button
+                type="button"
+                data-answer={option.value}
+                aria-pressed="false"
+                class:list={[
+                  "flex h-full w-full cursor-pointer items-center gap-2.5 rounded-xl bg-background/50 px-3 text-left text-[0.92rem] font-medium leading-tight ring-1 ring-foreground/12 transition-colors hover:bg-background hover:ring-primary/50 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:ring-primary",
+                  question.name === "service"
+                    ? "min-h-13 py-2 short:min-h-12 squat:min-h-11 squat:py-1.5"
+                    : question.name === "town"
+                      ? "min-h-13 py-2 short:min-h-14"
+                      : "min-h-16 px-4 py-3 sm:min-h-20 short:min-h-18",
+                ]}
+              >
+                {option.icon && <Icon name={option.icon} class="size-5 text-accent-foreground [[aria-pressed=true]>&]:text-accent" stroke={1.6} />}
+                {option.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {q === 0 && (
+          <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground short:mt-2.5 squat:mt-2">
+            <Icon name="clock" class="size-3.5" /> Takes about 30 seconds
+          </p>
+        )}
+      </div>
+    ))}
+
+    <form data-step="contact" data-off="" inert novalidate aria-labelledby={`${id}-contact`}>
+      <h3 id={`${id}-contact`} tabindex="-1" class="text-lg font-normal leading-snug outline-none sm:text-xl short:text-lg">Where should we send your quote?</h3>
+      <p class="mt-1 text-sm text-muted-foreground squat:hidden">Last one. We only use this to answer you.</p>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 short:mt-2.5 short:gap-2.5">
+        <div>
+          <label for={`${id}-firstName`} class="text-sm font-semibold">First name</label>
+          <input id={`${id}-firstName`} name="firstName" type="text" autocomplete="given-name" required maxlength="80" aria-describedby={`${id}-firstName-error`} class={inputClass} />
+          <p id={`${id}-firstName-error`} data-error="firstName" class={errorClass}></p>
+        </div>
+        <div>
+          <label for={`${id}-phone`} class="text-sm font-semibold">Phone</label>
+          <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby={`${id}-phone-error`} class={inputClass} />
+          <p id={`${id}-phone-error`} data-error="phone" class={errorClass}></p>
+        </div>
+      </div>
+      <label class="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-lg bg-background/60 p-2.5 text-[0.72rem] leading-[1.35] text-muted-foreground short:mt-2 squat:p-2">
+        <input type="checkbox" name="smsConsent" class="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-primary" />
+        <span>
+          Optional. Text me about my quote. By ticking this box you agree to get texts from {business.name}. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our{" "}
+          <a href="/privacy-policy" class="font-semibold text-foreground underline underline-offset-2">Privacy Policy</a> and{" "}
+          <a href="/terms-and-conditions" class="font-semibold text-foreground underline underline-offset-2">Terms and Conditions</a>.
+        </span>
+      </label>
+      <div class="mt-2.5 short:mt-2">
+        <label for={`${id}-email`} class="text-sm font-semibold">Email</label>
+        <input id={`${id}-email`} name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby={`${id}-email-error`} class={inputClass} />
+        <p id={`${id}-email-error`} data-error="email" class={errorClass}></p>
+      </div>
+      <button
+        type="submit"
+        data-quiz-send
+        class="mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-70 short:mt-3 short:py-2.5"
+      >
+        <span data-quiz-send-label>Get my free quote</span> <Icon name="arrowRight" class="size-4" stroke={2} />
+      </button>
+      <p data-quiz-failed role="alert" class="mt-2 text-center text-sm font-medium text-accent-foreground empty:hidden"></p>
+    </form>
+
+    <div data-step="thanks" data-off="" inert role="group" aria-labelledby={`${id}-thanks`} class="text-center">
+      <div class="flex h-full flex-col items-center justify-center py-4 short:py-2">
+        <span class="grid size-14 place-items-center rounded-xl bg-primary text-accent short:size-12"><Icon name="tick" class="size-7" stroke={2} /></span>
+        <h3 id={`${id}-thanks`} tabindex="-1" class="mt-4 text-3xl font-light leading-tight outline-none short:mt-3 short:text-[1.7rem]">
+          Got it<span data-quiz-name></span>. <span class="italic text-accent-foreground">Thank you.</span>
+        </h3>
+        <p class="mx-auto mt-3 max-w-sm text-base/relaxed text-muted-foreground short:mt-2">
+          Your request is in. Someone from {business.name} will reach out to set up your free estimate.
+        </p>
+        <p class="mt-4 text-sm font-semibold short:mt-3">Want help right now?</p>
+        <a
+          href={phoneHref}
+          class="mt-2.5 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-accent/90"
+        >
+          <Icon name="phone" class="size-5" stroke={2} /> Call {business.phone}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* One step shows at a time. On a wide screen every step shares one cell, so
+     the card keeps the height of its tallest step and nothing below it jumps. */
+  [data-quiz-steps] > [data-off] {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    [data-quiz-steps] {
+      display: grid;
+    }
+    [data-quiz-steps] > * {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+    [data-quiz-steps] > [data-off] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+  [data-quiz-steps] > [data-enter="forward"] {
+    animation: quiz-forward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-quiz-steps] > [data-enter="back"] {
+    animation: quiz-back 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes quiz-forward {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes quiz-back {
+    from { opacity: 0; transform: translateX(-28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-quiz-steps] > [data-enter] {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  import "@/scripts/quote-quiz.ts";
+</script>

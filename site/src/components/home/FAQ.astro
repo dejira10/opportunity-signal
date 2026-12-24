@@ -1,0 +1,28 @@
+---
+/** Questions people ask Google about siding, answered short first. */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import FaqItem from "@/components/ui/FaqItem.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { phoneHref } from "@/lib/contact";
+import { reveal } from "@/lib/reveal";
+---
+
+<Section tone="card" id="faq">
+  <div class="grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-32">
+        <SectionHeader eyebrow="FAQ" heading="Good questions," accent="straight answers." lead="Don’t see yours? Call the office. We are open every day, 7 AM to 7 PM." align="left" gap="none" />
+        <div class="mt-8 flex flex-wrap gap-3" {...reveal({ delay: 250 })}>
+          <a href={phoneHref} class="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-foreground px-6 py-3.5 text-[0.95rem] font-semibold text-background transition-colors hover:bg-primary"><Icon name="phone" class="size-4 text-accent" stroke={2} /> {business.phone}</a>
+          <QuoteButton from="FAQ, get a quote" variant="outline" size="md" arrow={false}>Get a quote</QuoteButton>
+        </div>
+      </div>
+    </div>
+    <div class="divide-y divide-border rounded-2xl bg-background/60 px-5 ring-1 ring-border sm:px-8 lg:col-span-7" {...reveal({ delay: 120 })}>
+      {business.faqs.map((item, i) => <FaqItem question={item.question} answer={item.answer} open={i === 0} />)}
+    </div>
+  </div>
+</Section>

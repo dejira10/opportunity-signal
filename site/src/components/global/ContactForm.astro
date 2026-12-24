@@ -1,0 +1,93 @@
+---
+/** The short contact form in the closing call to action, on every page. */
+import { business } from "@/data/business";
+import Icon from "@/components/ui/Icon.astro";
+import { phoneHref } from "@/lib/contact";
+
+const inputClass =
+  "mt-1 w-full rounded-lg bg-background/60 px-3.5 py-2.5 text-base text-foreground ring-1 ring-foreground/25 transition-shadow focus:outline-none focus:ring-2 focus:ring-ring aria-invalid:ring-2 aria-invalid:ring-accent-foreground";
+const errorClass = "mt-1 text-sm font-medium text-accent-foreground empty:hidden";
+---
+
+<div data-contact data-quote-root id="contact" class="scroll-mt-28 rounded-2xl bg-card p-6 text-foreground shadow-2xl sm:p-8">
+  <form data-contact-form novalidate aria-labelledby="contact-title">
+    <h3 id="contact-title" class="text-[1.75rem] font-light leading-tight tracking-tight">Leave a number, <span class="whitespace-nowrap italic text-accent-foreground">we’ll call you.</span></h3>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="contact-name" class="text-sm font-semibold">Name</label>
+        <input id="contact-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="contact-name-error" class={inputClass} />
+        <p id="contact-name-error" data-error="name" class={errorClass}></p>
+      </div>
+      <div>
+        <label for="contact-phone" class="text-sm font-semibold">Phone</label>
+        <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="contact-phone-error" class={inputClass} />
+        <p id="contact-phone-error" data-error="phone" class={errorClass}></p>
+      </div>
+      <div class="sm:col-span-2">
+        <label for="contact-email" class="text-sm font-semibold">Email <span class="font-normal text-muted-foreground">(optional)</span></label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="200" aria-describedby="contact-email-error" class={inputClass} />
+        <p id="contact-email-error" data-error="email" class={errorClass}></p>
+      </div>
+      <div class="sm:col-span-2">
+        <label for="contact-note" class="text-sm font-semibold">What do you need done? <span class="font-normal text-muted-foreground">(optional)</span></label>
+        <textarea id="contact-note" name="note" rows="2" maxlength="2000" class:list={[inputClass, "resize-y"]}></textarea>
+      </div>
+    </div>
+    <button type="submit" data-contact-send class="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-70">
+      <span data-contact-label>Send it over</span> <Icon name="arrowRight" class="size-4" stroke={2} />
+    </button>
+    <p data-contact-failed role="alert" class="mt-2 text-center text-sm font-medium text-accent-foreground empty:hidden"></p>
+  </form>
+  <div data-contact-thanks hidden class="py-8 text-center">
+    <span class="mx-auto grid size-14 place-items-center rounded-xl bg-primary text-accent"><Icon name="tick" class="size-7" stroke={2} /></span>
+    <h3 tabindex="-1" class="mt-5 text-3xl font-light outline-none">Got it. <span class="italic text-accent-foreground">Thank you.</span></h3>
+    <p class="mx-auto mt-3 max-w-xs text-base/relaxed text-muted-foreground">Someone from {business.name} will call you back. Need us sooner?</p>
+    <a href={phoneHref} class="mt-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent px-6 py-3.5 font-semibold text-foreground transition-colors hover:bg-accent/90"><Icon name="phone" class="size-5" stroke={2} /> Call {business.phone}</a>
+  </div>
+</div>
+
+<script>
+  import { contactForm } from "@/heysegment/client";
+  import { clearErrors, emailProblem, phoneProblem, showErrors } from "@/lib/form";
+
+  const root = document.querySelector<HTMLElement>("[data-contact]");
+  const form = root?.querySelector<HTMLFormElement>("[data-contact-form]");
+  const thanks = root?.querySelector<HTMLElement>("[data-contact-thanks]");
+  const button = root?.querySelector<HTMLButtonElement>("[data-contact-send]");
+  const label = root?.querySelector<HTMLElement>("[data-contact-label]");
+  const failed = root?.querySelector<HTMLElement>("[data-contact-failed]");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button?.disabled) return;
+    const data = new FormData(form);
+    const text = (key: string) => String(data.get(key) ?? "").trim();
+    const [name, phone, email, note] = [text("name"), text("phone"), text("email"), text("note")];
+    clearErrors(form);
+    if (failed) failed.textContent = "";
+    const ok = showErrors(form, {
+      name: name === "" ? "Please add your name" : null,
+      phone: phoneProblem(phone),
+      email: email === "" ? null : emailProblem(email),
+    });
+    if (!ok) return;
+    if (button) button.disabled = true;
+    if (label) label.textContent = "Sending";
+    const result = await contactForm.submit({
+      name,
+      phone,
+      ...(email === "" ? {} : { email }),
+      ...(note === "" ? {} : { note }),
+      page: window.location.pathname,
+    });
+    if (button) button.disabled = false;
+    if (label) label.textContent = "Send it over";
+    if (!result.ok) {
+      if (failed) failed.textContent = "That did not go through. Please try again, or give us a call.";
+      return;
+    }
+    form.hidden = true;
+    if (thanks) thanks.hidden = false;
+    thanks?.querySelector<HTMLElement>("h3")?.focus();
+  });
+</script>

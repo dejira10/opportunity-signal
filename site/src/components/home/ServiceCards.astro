@@ -1,0 +1,46 @@
+---
+/** Every service, two cards a row: their photo on the left, the job on the right. */
+import { business } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { stagger } from "@/lib/reveal";
+---
+
+<Section tone="page" id="services">
+  <SectionHeader
+    eyebrow="What we do"
+    heading="The whole outside of your house,"
+    accent="one local crew."
+    lead="Siding is where we started. Here is everything we put on a home today."
+    align="left"
+    width="wide"
+  >
+    <QuoteButton slot="action" from="Services, get a free quote" variant="dark" size="md">Get a free quote</QuoteButton>
+  </SectionHeader>
+
+  <ul class="grid gap-5 lg:grid-cols-2 lg:gap-6" role="list">
+    {business.services.map((service, i) => (
+      <li id={service.slug} class="scroll-mt-28" {...stagger(i % 2)}>
+        <article class="grid h-full overflow-hidden rounded-2xl bg-card shadow-md shadow-foreground/5 ring-1 ring-border sm:grid-cols-[42%_1fr]">
+          <div class="relative min-h-52 sm:min-h-full">
+            <img src={service.photo.src} alt={service.photo.alt} width={service.photo.width} height={service.photo.height} loading="lazy" class="absolute inset-0 size-full object-cover object-top" />
+          </div>
+          <div class="flex flex-col p-5 sm:p-6">
+            <Icon name={service.icon} class="size-7 text-accent-foreground" stroke={1.5} />
+            <h3 class="mt-3 text-2xl font-normal leading-tight tracking-tight">{service.name}</h3>
+            <p class="mt-0.5 font-heading text-lg italic leading-snug text-accent-foreground">{service.subtitle}</p>
+            <p class="mt-3 text-base/relaxed text-muted-foreground">{service.text}</p>
+            <ul class="mt-4 flex flex-wrap gap-1.5" role="list" aria-label={`${service.name} covers`}>
+              {service.chips.map((chip) => <li class="rounded-full px-2.5 py-1 text-[0.8rem] font-medium leading-tight text-foreground ring-1 ring-border">{chip}</li>)}
+            </ul>
+            <div class="mt-auto pt-5">
+              <QuoteButton from={`${service.name} card`} service={service.quiz} size="sm" aria-label={`Get a quote for ${service.name.toLowerCase()}`}>Get a quote</QuoteButton>
+            </div>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</Section>

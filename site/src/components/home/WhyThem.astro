@@ -1,0 +1,86 @@
+---
+/** Why them: the weather, the story, the numbers, one short review. */
+import { business, photos, IN_MOBILE_SINCE, SINCE } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { reveal } from "@/lib/reveal";
+
+const years = new Date().getFullYear() - IN_MOBILE_SINCE;
+const numbers = [
+  { value: String(SINCE), label: "Year Chuck Elkins started", count: false },
+  { value: String(years), label: "Years in Mobile", count: true },
+  { value: business.reviews.rating.toFixed(1), label: "Average on Google", count: true },
+  { value: String(business.reviews.total), label: "Google reviews", count: true },
+];
+const quote = business.reviews.items[2];
+const [first, second] = photos.why;
+---
+
+<Section tone="card" id="about">
+  <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+    <div class="grid grid-cols-2 gap-4 sm:gap-5" {...reveal({ from: "left" })}>
+      <img src={first.src} alt={first.alt} width={first.width} height={first.height} loading="lazy" class="aspect-[3/4] w-full self-start rounded-2xl object-cover shadow-xl" />
+      <div class="flex flex-col gap-4 pt-14 sm:gap-5 sm:pt-20">
+        <img src={second.src} alt={second.alt} width={second.width} height={second.height} loading="lazy" class="aspect-[3/4] w-full rounded-2xl object-cover shadow-xl" />
+        <div class="rounded-2xl bg-foreground p-4 text-background sm:p-5">
+          <Icon name="shield" class="size-7 text-accent" stroke={1.6} />
+          <p class="mt-2 font-heading text-lg leading-snug sm:text-xl">Licensed, insured and bonded</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <SectionHeader eyebrow="Family owned since 1978" heading="Built for Gulf Coast weather." accent="Run by one family." align="left" gap="none" />
+      <div class="mt-6 space-y-4 text-lg/relaxed text-muted-foreground" {...reveal({ delay: 150 })}>
+        <p>Homes here take salt air off the bay, long wet summers and a storm season every year. Wood trim rots, paint peels and old windows leak. We put up siding, trim and windows made to take it, so you can quit scraping and painting.</p>
+        <p>Chuck Elkins started the company in 1978 after serving in the military, then moved it to Mobile in 1980. It began with vinyl siding, grew into framing, then windows. Now we handle the whole outside of a house.</p>
+      </div>
+
+      <dl class="mt-9 grid grid-cols-2 overflow-hidden rounded-2xl bg-background ring-1 ring-border sm:grid-cols-4" {...reveal({ delay: 200 })}>
+        {numbers.map((item, i) => (
+          <div class:list={["flex flex-col-reverse justify-end px-4 py-5 text-center", i % 2 === 1 && "border-l border-border", i > 1 && "border-t border-border sm:border-t-0", i === 2 && "sm:border-l"]}>
+            <dt class="mt-1.5 text-sm leading-snug text-muted-foreground">{item.label}</dt>
+            <dd class="font-heading text-4xl font-light tabular-nums text-foreground" data-count={item.count ? item.value : undefined}>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {quote && (
+        <figure class="mt-8 border-l-2 border-accent pl-5" {...reveal({ delay: 250 })}>
+          <blockquote class="font-heading text-2xl font-light italic leading-snug text-foreground">“{quote.text}”</blockquote>
+          <figcaption class="mt-2 text-sm font-medium text-muted-foreground">{quote.name}, Google review</figcaption>
+        </figure>
+      )}
+    </div>
+  </div>
+</Section>
+
+<script>
+  // The numbers count up once, as they come into view. The page is built with
+  // the real number, so without a script or with reduced motion it is just there.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
+          const el = entry.target;
+          io.unobserve(el);
+          const text = el.dataset.count ?? "";
+          const end = Number(text);
+          const places = text.split(".")[1]?.length ?? 0;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / 1300);
+            el.textContent = t === 1 ? text : (end * (1 - (1 - t) ** 3)).toFixed(places);
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => io.observe(el));
+  }
+</script>

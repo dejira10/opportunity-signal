@@ -1,0 +1,26 @@
+---
+/**
+ * QuoteDialog: the quote quiz in a pop-up, on every page (Layout). It opens
+ * only when a QuoteButton is pressed, never by itself.
+ */
+import QuoteQuiz from "@/components/quote/QuoteQuiz.astro";
+import Icon from "@/components/ui/Icon.astro";
+---
+
+<dialog
+  data-quote-dialog
+  aria-labelledby="quote-popup-title"
+  class="m-auto max-h-[100dvh] w-[min(34rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto overscroll-contain bg-transparent p-1 backdrop:bg-foreground/70 backdrop:backdrop-blur-sm"
+>
+  <div class="relative">
+    <QuoteQuiz id="quote-popup" inDialog />
+    <button
+      type="button"
+      data-quote-close
+      aria-label="Close the quote"
+      class="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-muted"
+    >
+      <Icon name="close" class="size-5" stroke={2} />
+    </button>
+  </div>
+</dialog>

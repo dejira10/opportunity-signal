@@ -1,0 +1,39 @@
+---
+/** Terms for using the website. Plain and short; the work itself is covered by the written estimate or contract. */
+import Layout from "@/layouts/Layout.astro";
+import LegalDocument from "@/components/legal/LegalDocument.astro";
+import { business } from "@/data/business";
+
+const sections = [
+  {
+    heading: "Using this website",
+    body: `This site belongs to ${business.legalName} in Mobile, Alabama. You are welcome to read it, call us from it and send us a request. Please do not misuse it, copy it as your own or send us false information.`,
+  },
+  {
+    heading: "Quotes and estimates",
+    body: "Sending a request does not commit you to anything, and it is not a contract. A price is only firm when we have looked at the job and given it to you in writing. The terms of the work itself are in the agreement you sign with us.",
+  },
+  {
+    heading: "Text messages",
+    body: [
+      `If you tick the box to get texts, you agree that ${business.name} may text the number you gave us about your quote, your appointment and your job. Ticking it is optional and is never a condition of buying anything.`,
+      "Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help. Phone carriers are not responsible for late or undelivered messages.",
+      "Mobile numbers and consent to get texts are never sold or shared for marketing. Our Privacy Policy says more.",
+    ],
+  },
+  {
+    heading: "What you read here",
+    body: "We work to keep this site right and up to date, but general information about siding, windows and weather is not advice about your house. Product warranties come from the maker, and the maker's own terms apply. Ask us before you rely on something for a decision.",
+  },
+  {
+    heading: "Links to other sites",
+    body: "Some links go to other companies, such as Google and Facebook. We do not run those sites and are not responsible for what is on them.",
+  },
+  { heading: "The law that applies", body: "These terms follow the laws of the State of Alabama." },
+  { heading: "Contact us", body: `Questions about these terms? Call ${business.phone}, email ${business.email} or write to us at ${business.address.full}.` },
+];
+---
+
+<Layout seo={{ title: "Terms and Conditions", description: `Terms and Conditions for ${business.name} in Mobile, Alabama.`, noindex: true }}>
+  <LegalDocument title="Terms and Conditions" href="/terms-and-conditions" lastUpdated="December 24, 2026" intro={`These terms cover this website and the messages you send through it. Using the site means you agree to them.`} sections={sections} />
+</Layout>

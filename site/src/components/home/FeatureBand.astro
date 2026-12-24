@@ -1,0 +1,31 @@
+---
+/** The signature service, full width: screen rooms and sun rooms. */
+import { photos } from "@/data/business";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal } from "@/lib/reveal";
+const chips = ["Screen rooms", "Sun rooms", "Glass enclosures", "Patio covers"];
+---
+
+<section class="relative isolate overflow-hidden bg-foreground text-background" id="screen-room-feature">
+  <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.marshDusk.src)} aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/92 via-foreground/70 to-foreground/20" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-foreground/45 sm:hidden" aria-hidden="true"></div>
+  <Container class="py-24 sm:py-32">
+    <div class="max-w-2xl">
+      <SectionHeader eyebrow="Screen rooms and sun rooms" heading="Your back porch," accent="minus the mosquitoes." size="display" tone="dark" align="left" gap="none" />
+      <p class="mt-6 max-w-xl text-lg/relaxed text-background/90" {...reveal({ delay: 150 })}>
+        We build screen rooms and glass enclosures to fit the porch or patio you already have. Sit outside at dusk in July and stay out there.
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-2" role="list" {...reveal({ delay: 200 })}>
+        {chips.map((chip) => <li class="rounded-full bg-foreground/40 px-4 py-1.5 text-sm font-medium ring-1 ring-background/35">{chip}</li>)}
+      </ul>
+      <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4" {...reveal({ delay: 250 })}>
+        <QuoteButton from="Screen room band" service="Screen or sun room">Get a screen room quote</QuoteButton>
+        <a href="/#services" class="font-semibold underline decoration-accent decoration-2 underline-offset-8 hover:text-accent">See every service</a>
+      </div>
+    </div>
+  </Container>
+</section>

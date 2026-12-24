@@ -1,0 +1,39 @@
+---
+import { mainContentAttrs, mainContentClass } from "@/lib/a11y";
+/**
+ * Heading — the three sizes a heading comes in, written once:
+ *
+ *   display  the page's one big statement: hero headlines, full-bleed banners
+ *   section  a section's title
+ *   card     a card's or a step's title
+ *
+ * The element (`as`) is the document's business; the size is the design's,
+ * so an h3 can be `section`-sized and an h2 `card`-sized when the layout
+ * calls for it. No color class: a heading takes its band's text color. The
+ * serif is set at its regular weight with tight tracking; the italic accent
+ * words inside it (`<span class="italic …">`) are what give it color. Lines
+ * are balanced (`text-balance`), so a long heading never leaves one word
+ * alone on its last line. Anything else (a margin, `data-*`) passes through.
+ */
+interface Props {
+  as?: "h1" | "h2" | "h3" | "h4" | "p";
+  size?: "display" | "section" | "card";
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+  style?: string;
+}
+
+const { as: Tag = "h2", size = "section", class: className, ...rest } = Astro.props;
+
+const SIZE = {
+  display: "text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl",
+  section: "text-[2.35rem] leading-[1.06] sm:text-5xl lg:text-[3.4rem]",
+  card: "text-2xl leading-tight",
+}[size];
+// The page's <h1> is the skip link's target (src/lib/a11y.ts).
+const isH1 = Tag === "h1";
+---
+
+<Tag class:list={["font-heading font-light tracking-tight text-balance", SIZE, className, isH1 && mainContentClass]} {...(isH1 ? mainContentAttrs : {})} {...rest}>
+  <slot />
+</Tag>

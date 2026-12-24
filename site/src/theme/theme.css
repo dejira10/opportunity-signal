@@ -1,0 +1,62 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   THEME
+   Edit this file to restyle the site. The theme owns exactly two things — the
+   colors and the two fonts — and each token is a Tailwind utility family:
+   --color-primary → bg-primary, text-primary, border-primary, bg-primary/90 …
+
+   Everything else (type scale, spacing, radius, shadow, breakpoints) is
+   Tailwind's own default scale, untouched: text-2xl, rounded-xl, shadow-md.
+
+   The look: Coastal Serif in the Elkins colors. Sand cream and white bands,
+   deep wine bands that carry the photos, warm gold for every quote button,
+   and a softer burgundy for the italic words in headings.
+───────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+
+  /* ── Colors ─────────────────────────────────────────────────────────────────
+     The palette is CLOSED: `--color-*: initial` removes Tailwind's named
+     colors, so `bg-slate-500` does not exist and only these tokens compile.
+     Each surface comes with its `-foreground`: the color of text placed on it.
+     A hover or a soft variant is opacity, not a new token: bg-primary/90,
+     text-background/80.
+
+     Contrast (WCAG 2.2 AA), the pairs that carry text:
+       foreground on accent               gold buttons
+       accent on foreground               gold words on the dark bands
+       accent-foreground on background    italic words and labels on light
+       muted-foreground on card and page  body copy
+     Gold is never text on a light band, and never sits under white text.   */
+  --color-*: initial;
+
+  --color-background:         #f3efe6;  /* warm sand cream: the page; also the text on the dark bands */
+  --color-foreground:         #3d000f;  /* deep wine from their old site background: headings; also the dark bands (bg-foreground) */
+
+  --color-card:               #ffffff;  /* cards, panels, inputs */
+  --color-card-foreground:    #3d000f;
+
+  --color-muted:              #e8e0d2;  /* quiet fills */
+  --color-muted-foreground:   #62545a;  /* body copy and captions on light bands */
+
+  --color-primary:            #5f011b;  /* their exact burgundy: icon squares, selected answers, links */
+  --color-primary-foreground: #ffffff;  /* text on the burgundy */
+
+  --color-accent:             #e1ac58;  /* warm gold: every quote button, and the italic phrase on dark and photo bands */
+  --color-accent-foreground:  #96304a;  /* a softer shade of their burgundy: the italic phrase and small labels on light bands */
+
+  --color-border:             #e2d9c9;  /* dividers, thin warm outlines */
+  --color-ring:               #96304a;  /* focus rings */
+
+  /* ── Fonts ──────────────────────────────────────────────────────────────────
+     Two slots, closed the same way. The families, weights and fallbacks come
+     from src/theme/font-manifest.json; astro.config.mjs self-hosts them and
+     exposes each as a provider variable, which is all the theme points at.
+     heading: Newsreader, an editorial serif, set italic for accent words
+     body:    Jost, a clean geometric sans; also Tailwind's default font    */
+  --font-*: initial;
+
+  --font-heading: var(--font-provider-heading);
+  --font-body:    var(--font-provider-body);
+  --font-sans:    var(--font-body);
+
+}

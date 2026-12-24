@@ -1,0 +1,39 @@
+---
+/** Who calls them. Only the kinds of customer their own site names. */
+import { business, photos } from "@/data/business";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { phoneHref } from "@/lib/contact";
+import { reveal, stagger } from "@/lib/reveal";
+---
+
+<Section tone="card" id="who-we-serve">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <SectionHeader eyebrow="Who we serve" heading="From one rotten corner" accent="to whole new houses." lead="Small job or big one, it gets the same crew and the same care." align="left" gap="none" />
+      <img src={photos.who.src} alt={photos.who.alt} width={photos.who.width} height={photos.who.height} loading="lazy" class="mt-9 aspect-[4/3] w-full lg:aspect-[5/6] rounded-2xl object-cover shadow-xl" {...reveal({ delay: 200 })} />
+    </div>
+    <ul class="grid content-stretch gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5" role="list">
+      {business.who.map((item, i) => (
+        <li class="flex flex-col rounded-2xl bg-card p-6 shadow-md shadow-foreground/5 ring-1 ring-border sm:p-7" {...stagger(i)}>
+          <span class="grid size-12 place-items-center rounded-xl bg-background text-accent-foreground"><Icon name={item.icon} class="size-6" stroke={1.5} /></span>
+          <h3 class="mt-5 text-2xl font-normal leading-tight tracking-tight">{item.title}</h3>
+          <p class="mt-2 text-base/relaxed text-muted-foreground">{item.text}</p>
+          <div class="mt-auto pt-5">
+            <QuoteButton from={`${item.title} card`} variant="bare" class="inline-flex min-h-8 items-center gap-1.5 text-[0.95rem] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-[6px] hover:text-accent-foreground" aria-label={`Start a quote, ${item.title.toLowerCase()}`}>
+              Start a quote
+            </QuoteButton>
+          </div>
+        </li>
+      ))}
+      <li class="flex flex-col rounded-2xl bg-foreground p-6 text-background shadow-md shadow-foreground/10 sm:p-7" {...stagger(5)}>
+        <span class="grid size-12 place-items-center rounded-xl bg-background/10 text-accent"><Icon name="phone" class="size-6" stroke={1.5} /></span>
+        <h3 class="mt-5 text-2xl font-normal leading-tight tracking-tight">Not on the list?</h3>
+        <p class="mt-2 text-base/relaxed text-background/85">Call and tell us what you have. No job is too odd to ask about.</p>
+        <div class="mt-auto pt-5"><a href={phoneHref} class="inline-flex min-h-8 items-center text-[0.95rem] font-semibold underline decoration-accent decoration-2 underline-offset-[6px] hover:text-accent">Call {business.phone}</a></div>
+      </li>
+    </ul>
+  </div>
+</Section>
