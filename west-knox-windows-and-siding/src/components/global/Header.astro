@@ -8,15 +8,19 @@
 import Icon from "@/components/ui/Icon.astro";
 import Button from "@/components/ui/Button.astro";
 import { business, logo } from "@/data/business";
+import { costPage } from "@/data/costs";
 import { serviceIconPath } from "@/lib/icons";
 import { phoneHref } from "@/lib/contact";
 import { MAIN_CONTENT_ID } from "@/lib/a11y";
+import { pagePathOf } from "@/lib/seo";
 
 const links = [
   { label: "Warranty", href: "/#warranty" },
   { label: "About", href: "/#about" },
-  { label: "Reviews", href: "/#reviews" },
+  costPage,
 ];
+const here = pagePathOf(Astro.url.pathname);
+const isHere = (href: string) => (href === here ? ("page" as const) : undefined);
 const item = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary";
 const top = "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.9375rem] font-medium text-foreground transition-colors hover:bg-muted";
 ---
@@ -69,7 +73,7 @@ const top = "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.9
             </div>
           </div>
         </div>
-        {links.map((link) => <a href={link.href} class={top}>{link.label}</a>)}
+        {links.map((link) => <a href={link.href} aria-current={isHere(link.href)} class={top}>{link.label}</a>)}
       </nav>
 
       <div class="ml-auto flex items-center gap-2 lg:ml-3">
@@ -102,7 +106,7 @@ const top = "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.9
           ))}
         </ul>
       </details>
-      {[...links, { label: "Questions", href: "/#faq" }].map((link) => <a href={link.href} class:list={[item, "text-base font-semibold"]}>{link.label}</a>)}
+      {[...links, { label: "Questions", href: "/#faq" }].map((link) => <a href={link.href} aria-current={isHere(link.href)} class:list={[item, "text-base font-semibold"]}>{link.label}</a>)}
     </nav>
   </div>
 </header>

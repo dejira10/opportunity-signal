@@ -8,6 +8,7 @@ Built with Astro and Tailwind, hosted on Heysegment (site `0JQC9C6M0BS6`).
 | What | Where |
 | --- | --- |
 | Business facts, services, towns, reviews, warranty, questions | `src/data/business.ts` |
+| Cost page: average ranges by service, their sources, cost questions | `src/data/costs.ts` (area averages, not the company's own prices, until the owner confirms them) |
 | Colors | `src/theme/theme.css` |
 | Fonts | `src/theme/font-manifest.json` |
 | Home page sections | `src/components/home/` |

@@ -1,0 +1,25 @@
+---
+/**
+ * Cost: average price ranges for every service, low, medium and high. The one
+ * page the menu leads to besides the home page. All numbers and their sources
+ * are in src/data/costs.ts.
+ */
+import Layout from "@/layouts/Layout.astro";
+import CostHero from "@/components/cost/CostHero.astro";
+import CostList from "@/components/cost/CostList.astro";
+import CostFactors from "@/components/cost/CostFactors.astro";
+import Faq from "@/components/home/Faq.astro";
+import FinalCta from "@/components/home/FinalCta.astro";
+import { costFaqs } from "@/data/costs";
+---
+
+<Layout seo={{
+  title: "Window and Siding Cost in Knoxville, TN",
+  description: "See what windows, vinyl siding, stone, patio doors, gutters, sunrooms and decks cost around Knoxville, TN. Low, medium and high ranges, plus a free exact quote.",
+}}>
+  <CostHero />
+  <CostList />
+  <CostFactors />
+  <Faq items={costFaqs}>Cost questions, <em>answered.</em></Faq>
+  <FinalCta />
+</Layout>

@@ -1,0 +1,42 @@
+---
+/** CostHero — the question people search, the short answer, and the medium range for every service. */
+import Breadcrumbs from "@/components/global/Breadcrumbs.astro";
+import Button from "@/components/ui/Button.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { business } from "@/data/business";
+import { costPage, costs, rangeText } from "@/data/costs";
+import { mainContentAttrs, mainContentClass } from "@/lib/a11y";
+import { phoneHref } from "@/lib/contact";
+
+const nameOf = (slug: string) => business.services.find((s) => s.slug === slug)?.name;
+---
+
+<section class="tiles bg-foreground text-background">
+  <div class="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div>
+      <Breadcrumbs trail={[costPage]} variant="overlay" contained={false} />
+      <h1 {...mainContentAttrs} class:list={["mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]", mainContentClass]}>How much do windows and siding cost in <span class="text-ring">Knoxville, TN?</span></h1>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-background/85">Around here most new windows run $880 to $1,250 each, installed. Vinyl siding runs $4 to $8 per square foot of wall. Those are averages for our area, not our prices. Your exact price is free.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button size="lg" quiz={{ from: "Cost page, top" }} class="ring-1 ring-inset ring-background/25 max-sm:w-full">Get my exact price</Button>
+        <Button href={phoneHref} variant="call" size="lg" icon="phone" class="max-sm:w-full">Call {business.phone}</Button>
+      </div>
+    </div>
+    <nav aria-labelledby="cost-jump" class="rounded-2xl bg-card p-5 text-card-foreground shadow-xl shadow-foreground/30 sm:p-6">
+      <h2 id="cost-jump" class="text-lg font-bold tracking-tight">Average price, medium range</h2>
+      <ul role="list" class="mt-2 divide-y divide-border">
+        {costs.map((cost) => (
+          <li>
+            <a href={`#cost-${cost.slug}`} class="group flex min-h-12 items-center justify-between gap-4 rounded-lg py-2">
+              <span class="font-semibold leading-tight group-hover:text-primary">{nameOf(cost.slug)}</span>
+              <span class="flex shrink-0 items-center gap-2 text-right">
+                <span><span class="block font-heading font-extrabold leading-tight tracking-tight">{rangeText(cost.medium.range)}</span><span class="block text-sm leading-tight text-muted-foreground">{cost.unit}</span></span>
+                <Icon name="chevronDown" class="size-4 text-primary" stroke={2} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</section>

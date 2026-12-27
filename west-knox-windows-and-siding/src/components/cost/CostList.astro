@@ -1,0 +1,58 @@
+---
+/** CostList — every service with its low, medium and high range, and a button that starts the quiz on it. */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionIntro from "@/components/ui/SectionIntro.astro";
+import { business } from "@/data/business";
+import { basisText, costs, exampleText, rangeText } from "@/data/costs";
+import { serviceIconPath } from "@/lib/icons";
+import { reveal } from "@/lib/reveal";
+
+const rows = costs.flatMap((cost) => {
+  const service = business.services.find((s) => s.slug === cost.slug);
+  return service ? [{ cost, service }] : [];
+});
+---
+
+<section id="prices" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+      <SectionIntro label="Average prices" class="max-w-2xl">What each job costs <em>around Knoxville.</em></SectionIntro>
+      <p class="max-w-md text-lg text-muted-foreground">Every range includes the material and the work. These are averages, not our quote for your home. Under each service we say where its numbers come from.</p>
+    </div>
+
+    <div class="mt-10 grid gap-5 lg:mt-14">
+      {rows.map(({ cost, service }) => (
+        <article id={`cost-${cost.slug}`} class="scroll-mt-28 rounded-2xl bg-card p-5 shadow-md shadow-foreground/5 ring-1 ring-border sm:p-7 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] lg:gap-8" {...reveal()}>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-3">
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-primary"><Icon path={serviceIconPath(service.icon)} class="size-5" /></span>
+              <div>
+                <h3 class="text-xl font-bold leading-tight tracking-tight">{service.name}</h3>
+                <p class="text-[0.9375rem] text-muted-foreground">Price {cost.unit}</p>
+              </div>
+            </div>
+            {exampleText(cost) && <p class="mt-4 text-[0.9375rem] leading-relaxed">{exampleText(cost)}</p>}
+            <p class="mt-2 text-sm text-muted-foreground">{basisText[cost.basis]}</p>
+            <div class="flex-1"></div>
+            <Button variant="outline" size="sm" quiz={{ from: `Cost page, ${service.name}`, service: service.quiz }} aria-label={`Get my exact price for ${service.name.toLowerCase()}`} class="mt-5 self-start max-lg:hidden">Get my exact price</Button>
+          </div>
+          <ul role="list" class="mt-5 grid gap-2.5 sm:grid-cols-3 sm:gap-3 lg:mt-0">
+            {([["Low", cost.low], ["Medium", cost.medium], ["High", cost.high]] as const).map(([name, tier]) => (
+              <li class:list={["rounded-xl p-4 sm:p-5", name === "Medium" ? "bg-primary text-primary-foreground" : "bg-muted"]}>
+                <p class="text-sm font-semibold">{name}</p>
+                <p class="mt-1 font-heading text-2xl font-extrabold leading-tight tracking-tight">{rangeText(tier.range)}</p>
+                <p class:list={["mt-2 text-[0.9375rem] leading-snug", name === "Medium" ? "text-primary-foreground" : "text-foreground/80"]}>{tier.what}</p>
+              </li>
+            ))}
+          </ul>
+          <Button variant="outline" size="sm" quiz={{ from: `Cost page, ${service.name}`, service: service.quiz }} aria-label={`Get my exact price for ${service.name.toLowerCase()}`} class="mt-4 w-full lg:hidden">Get my exact price</Button>
+        </article>
+      ))}
+    </div>
+
+    <p class="mt-8 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+      Where the numbers come from. We used 2026 price guides from Knoxville companies first, then guides from Angi, HomeGuide, Fixr, Modernize, HomeBlue and This Old House. Checked in December 2026. Prices change, so treat them as a starting point.
+    </p>
+  </div>
+</section>

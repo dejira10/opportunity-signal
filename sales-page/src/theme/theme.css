@@ -1,18 +1,18 @@
-/* The Sash & Siding look: barn red siding, one yellow for the thing to press. */
+/* GetRanked Marketing: the near black, orange and pale orange of getrankedmarketing.com. */
 @theme {
   --color-*: initial;
   --color-background: #ffffff;
-  --color-foreground: #1f1716;
+  --color-foreground: #131313;
   --color-card: #ffffff;
-  --color-card-foreground: #1f1716;
-  --color-muted: #f6dcd8;
-  --color-muted-foreground: #5b4d4a;
-  --color-primary: #7c2a25;
+  --color-card-foreground: #131313;
+  --color-muted: #fff4e6;
+  --color-muted-foreground: #474747;
+  --color-primary: #131313;
   --color-primary-foreground: #ffffff;
-  --color-accent: #ffd447;
-  --color-accent-foreground: #1f1716;
-  --color-border: #ddd5d3;
-  --color-ring: #1672c4;
+  --color-accent: #e76701;
+  --color-accent-foreground: #131313;
+  --color-border: #dcdcde;
+  --color-ring: #a34a00;
 
   --font-*: initial;
   --font-heading: var(--font-provider-heading);

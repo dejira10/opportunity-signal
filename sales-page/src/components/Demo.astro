@@ -1,0 +1,56 @@
+---
+/** Demo — the visualizer inside a sample homepage: drag to compare, pick a siding. AI made house, saved pictures. */
+import { before, sidings } from "@/data/sales";
+const first = sidings[0];
+---
+
+<div class="paper overflow-hidden rounded-xl bg-card text-card-foreground shadow-2xl shadow-foreground ring-1 ring-card/20 max-sm:-mx-1.5">
+  <div class="flex items-center gap-[7px] bg-border px-3.5 py-2.5 text-sm text-muted-foreground" aria-hidden="true">
+    {[0, 1, 2].map(() => <i class="size-[11px] rounded-full bg-muted-foreground/40" />)}
+    <span class="ml-2 flex-1 rounded-full bg-card px-3.5 py-[3px]">yourcompany.com</span>
+  </div>
+  <div class="flex items-center gap-4 px-4 py-3.5 text-sm font-semibold max-sm:px-3" aria-hidden="true">
+    <b class="mr-auto font-heading text-[17px] font-extrabold">Your Siding Co.</b>
+    <span class="max-sm:hidden">Siding</span><span class="max-sm:hidden">Windows</span><span class="max-sm:hidden">About</span>
+    <span class="rounded bg-foreground px-3 py-1.5 text-background">Get a price</span>
+  </div>
+  <div class="px-4 pb-4 max-sm:px-3">
+    <h2 class="mb-3 font-heading text-[clamp(1.3rem,2.2vw,1.7rem)] font-extrabold leading-tight tracking-tight">See new siding on your house</h2>
+    <div class="compare" data-compare>
+      <img data-siding-image src={first.src} alt={`The house with new siding, ${first.name}`} width="1440" height="960" fetchpriority="high" />
+      <img class="old" src={before} alt="The same house today, with faded beige siding" width="1440" height="960" />
+      <b class="left-3">Before</b><b class="right-3">After</b><i></i>
+      <input data-slide type="range" min="0" max="100" value="38" aria-label="Slide between before and after" />
+    </div>
+    <fieldset data-sidings class="mt-3.5">
+      <legend class="mb-2 font-bold">Pick a siding</legend>
+      <div class="grid grid-cols-4 gap-2.5">
+        {sidings.map((siding, i) => (
+          <label class="chip">
+            <input type="radio" name="siding" value={siding.key} checked={i === 0} data-src={siding.src} data-name={siding.name} data-windows={siding.windows} />
+            <span style={`background-image:url(${siding.src})`}></span>{siding.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p class="mt-3 text-sm text-muted-foreground">Drag the slider and change the siding. This demo uses an AI made house and saved pictures.</p>
+  </div>
+</div>
+
+<style>
+  .compare { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 4px; background: var(--color-border); touch-action: pan-y; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare .old { clip-path: inset(0 calc(100% - var(--x, 38%)) 0 0); }
+  .compare b { position: absolute; top: 12px; padding: 4px 10px; border-radius: 3px; background: var(--color-card); font-size: 14px; pointer-events: none; }
+  .compare i { position: absolute; top: 0; bottom: 0; left: var(--x, 38%); width: 4px; margin-left: -2px; background: var(--color-card); pointer-events: none; }
+  .compare i::after { content: "\2039\2009\203a"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 46px; height: 46px; margin: -23px; padding-bottom: 5px; border-radius: 50%; background: var(--color-accent); color: var(--color-foreground); font: 800 26px/1 var(--font-heading); }
+  .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .compare:has(input:focus-visible) { outline: 3px solid var(--color-ring); outline-offset: 3px; }
+  .chip { position: relative; display: block; cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .chip input { position: absolute; opacity: 0; }
+  /* A close look at the wall between the upstairs windows. */
+  .chip span { display: block; height: 50px; margin-bottom: 7px; border-radius: 4px; background-size: 800% auto; background-position: 38% 23%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 25%, transparent); }
+  .chip input:checked + span { box-shadow: 0 0 0 2px var(--color-card), 0 0 0 5px var(--color-accent); }
+  .chip input:focus-visible + span { outline: 3px solid var(--color-ring); outline-offset: 6px; }
+  @media (max-width: 520px) { .chip { font-size: 13px; } }
+</style>

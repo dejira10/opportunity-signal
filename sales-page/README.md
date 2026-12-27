@@ -1,6 +1,6 @@
 # Sales page
 
-One page that sells any preview website. The link decides which site it shows and whose name is on it.
+GetRanked Marketing's page that sells any preview website, in the GetRanked colors (`src/theme/theme.css`). The link decides which site it shows and whose name is on it.
 Hosted on Heysegment (site `WEGEJ60RNDPX`), kept out of search.
 
     /?site=<12 character site id>&name=<business name>
@@ -22,6 +22,7 @@ While a link is empty, its button says it is not connected yet.
 - Only preview sites on `previewHost` can be shown, so nobody can use the page to frame another website.
 - The preview is live: push a change to a business's site and its sales link shows it.
 - Forms inside the preview are real and save entries to that site.
+- Opened without a link, the page asks for a website and an email instead of showing a preview. Those requests save as `previewRequest` entries on this site. No email or text goes out about them.
 
 ```bash
 bun install

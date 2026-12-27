@@ -310,14 +310,16 @@ export const warranties = [
   },
 ];
 
-export const faqs = [
+export const faqs: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: "What is the average cost of a good replacement window?",
-    a: "It depends on the size, the style and how many you do, so we do not post a price we cannot stand behind. John comes out, measures and gives you one exact price in writing. The visit and the quote are free.",
+    a: "Around Knoxville most double pane vinyl windows run $880 to $1,250 each, installed. That is an average for the area, not our price. John measures at your home and gives you one exact price in writing, free.",
+    link: { label: "See costs for every service", href: "/window-and-siding-cost" },
   },
   {
     q: "How much does it cost to put new siding on a house?",
-    a: "Three things set the price. The size of your walls, the style you pick and the shape of the wood under the old siding. We look at all three at your home and write down one exact price before any work starts.",
+    a: "Vinyl siding around Knoxville averages $4 to $8 per square foot of wall, installed. The size of your walls, the style you pick and the wood under the old siding set the real number. We look at all three and write down one exact price before any work starts.",
+    link: { label: "See low, medium and high ranges", href: "/window-and-siding-cost#cost-vinyl-siding" },
   },
   {
     q: "What is the cheapest time of year to replace windows?",

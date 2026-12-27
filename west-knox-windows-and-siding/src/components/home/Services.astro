@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button.astro";
 import ServiceDialog from "./ServiceDialog.astro";
 import SectionIntro from "@/components/ui/SectionIntro.astro";
 import { business, windowStyles } from "@/data/business";
+import { costPage } from "@/data/costs";
 import { serviceIconPath } from "@/lib/icons";
 import { stagger } from "@/lib/reveal";
 
@@ -67,6 +68,9 @@ const schema = {
         </li>
       ))}
     </ul>
+    <p class="mt-8 text-center">
+      <a href={costPage.href} class="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-primary underline-offset-4 hover:underline">See what windows and siding cost in Knoxville <Icon name="arrowRight" class="size-5 shrink-0" stroke={2} /></a>
+    </p>
   </div>
 </section>
 {business.services.map((service) => <ServiceDialog service={service} />)}

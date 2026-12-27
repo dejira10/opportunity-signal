@@ -5,6 +5,7 @@ export const prerender = true;
 import Layout from "@/layouts/Layout.astro";
 import Button from "@/components/ui/Button.astro";
 import { business, photos } from "@/data/business";
+import { costPage } from "@/data/costs";
 import { phoneHref } from "@/lib/contact";
 import { backgroundPhoto } from "@/lib/photo";
 import { mainContentAttrs, mainContentClass } from "@/lib/a11y";
@@ -12,6 +13,7 @@ import { mainContentAttrs, mainContentClass } from "@/lib/a11y";
 const links = [
   { label: "Services", href: "/#services" },
   { label: "Warranty", href: "/#warranty" },
+  costPage,
   { label: "Reviews", href: "/#reviews" },
   { label: "Service area", href: "/#service-area" },
   { label: "Questions", href: "/#faq" },
