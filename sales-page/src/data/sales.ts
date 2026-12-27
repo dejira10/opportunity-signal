@@ -17,8 +17,8 @@ export const sales = {
   bookingLink: "",
 
   price: "$997",
-  withVisualizer: "$199",
-  websiteOnly: "$99",
+  /** Hosting and upkeep, from day 61. */
+  monthly: "$99",
 
   /** Add 1 to `sold` after each sale. The page closes the price by itself at `spots` or at `ends`. */
   offer: { spots: 20, sold: 0, ends: "2027-02-01T00:00:00-06:00", endsText: "January 31", askBy: "January 22" },
@@ -27,36 +27,37 @@ export const sales = {
   previewHost: "routemysite.com",
 };
 
-export const before = asset("GDYEEE3FN1WX.webp");
-export const sample = asset("HW5JQZJ3S0MD.webp");
-
-/** The sidings in the demo. The first is the one the page opens on. */
-export const sidings = [
-  { key: "navy", name: "Deep blue lap", src: asset("JQS6FG9W4F6J.webp"), windows: "White double-hung" },
-  { key: "red", name: "Barn red lap", src: asset("T51J46GCFN28.webp"), windows: "White double-hung" },
-  { key: "sage", name: "Sage lap", src: asset("9WM5MVNTAWHE.webp"), windows: "White double-hung" },
-  { key: "white", name: "White board and batten", src: asset("62Q9FSQ51Z36.webp"), windows: "Black double-hung" },
+/**
+ * The sample websites, shown when the page is opened without a business's link. The first is the one it
+ * opens on. `job` and `detail` are what that customer tapped, for the sample email.
+ */
+export const trades = [
+  { key: "plumbing", name: "Plumbing", before: asset("SGV8DR3ZT1KZ.webp"), after: asset("CZ6CFWR93CME.webp"), job: "Fix a leak", detail: "Under the kitchen sink", when: "Today" },
+  { key: "landscaping", name: "Lawn care", before: asset("19RMR0GSYQT4.webp"), after: asset("HXFF7QBWWSE4.webp"), job: "Weekly mowing", detail: "Front and back yard", when: "Starting next week" },
+  { key: "cleaning", name: "Cleaning", before: asset("TB8PWSNEWDRF.webp"), after: asset("5JN0R8Y0KJXJ.webp"), job: "Deep cleaning", detail: "3 bedrooms, 2 baths", when: "This Friday" },
+  { key: "detailing", name: "Auto detailing", before: asset("QQ2KQGJS3QWX.webp"), after: asset("V4CRFGS0S0X1.webp"), job: "Full detail", detail: "SUV or truck", when: "This weekend" },
 ] as const;
 
 export const visit = [
-  { name: "They upload a photo", note: "A daylight phone photo of the front of the house works best." },
-  { name: "They try your products", note: "Only the siding, windows and colors you sell, under your logo." },
-  { name: "They ask you for a price", note: "They leave their name, email and town so you can follow up." },
-  { name: "You get the whole picture", note: "The email shows their house today, what they chose and how to reach them." },
+  { name: "They see what you do", note: "Your services in plain words, with photos of your work." },
+  { name: "They see what it costs", note: "Average price ranges for each service, or your own prices if you give us them." },
+  { name: "They ask you for a quote", note: "One question at a time, mostly taps. Their name and number come last." },
+  { name: "You get the request", note: "The email shows what they need, when they need it and how to reach them." },
 ];
 
 export const included = [
   "Up to 5 pages, written for you",
   "Your logo, colors and job photos",
   "Works on phones and computers",
-  "Visualizer with up to 12 siding or window options you sell",
-  "Price requests sent straight to your email",
+  "A cost page with price ranges for your services",
+  "A quick quote form your customers tap through",
+  "Quote requests sent straight to your email",
 ];
 
-export const plans = [
-  { name: "Website and visualizer", price: sales.withVisualizer, items: ["Hosting, security and upkeep", "The visualizer, up to 300 pictures a month", "We change your products and colors when you ask"] },
-  { name: "Website only", price: sales.websiteOnly, items: ["Hosting, security and upkeep", "We take the visualizer off your site"] },
-];
+export const monthlyItems = ["Hosting, security and upkeep", "Cancel any time", "The website is yours, so if you leave we send you its files"];
+
+/** What one job is worth, for "how many jobs pay for it". */
+export const jobValues = [100, 250, 500, 1000];
 
 export const places = [
   { place: "1 to 10", start: "Within 1 week of buying", live: "4 weeks after you buy" },
@@ -66,10 +67,10 @@ export const places = [
 /** `when` ties a question to the offer being open. */
 export const questions: { q: string; a: string; when?: "open" }[] = [
   { q: "I already have a website. What happens to it?", a: "It stays up until yours is ready. You keep your web address, and we switch it over when you approve the new site." },
-  { q: `What happens to the price after ${sales.offer.endsText}?`, a: `It goes up. If ${sales.offer.spots} companies buy before then, it goes up that day. If you buy at ${sales.price}, that's all you pay for the website itself.`, when: "open" },
-  { q: "What if I don't keep the visualizer?", a: `Pick the ${sales.websiteOnly} plan before day 60. We take the visualizer off and the rest of your website stays the same.` },
-  { q: "How real do the pictures look?", a: "Close to the demo above for a clear daylight photo. They're previews, so each one says it isn't a quote or an exact color match." },
-  { q: "Who gets the homeowner's details?", a: "Only you and the services that run the tool. We don't sell or share leads. Uploaded photos are deleted after 30 days." },
-  { q: "What do you need from me?", a: "Your logo, photos of your work, a list of the products and colors you sell, and access to your web address." },
+  { q: `What happens to the price after ${sales.offer.endsText}?`, a: `It goes up. If ${sales.offer.spots} businesses buy before then, it goes up that day. If you buy at ${sales.price}, that's all you pay for the website itself.`, when: "open" },
+  { q: "What kinds of businesses do you build for?", a: "Local service businesses of any kind. Plumbers, roofers, electricians, landscapers, cleaners, detailers, movers and pest control are a few. If you go to your customers or they come to you for a service, we can build it." },
+  { q: "What happens after 60 days?", a: `Keeping your website online costs ${sales.monthly} a month. We email you before day 60, and nothing is charged until you say yes.` },
+  { q: "Who gets my customers' details?", a: "Only you and the services that run your website. We don't sell or share leads." },
+  { q: "What do you need from me?", a: "Your logo, photos of your work, a list of your services and the towns you serve, and access to your web address." },
   { q: "Do I have to get on a call?", a: "No. You can buy here, and we answer questions by email or video. If you would rather talk first, you can book a call." },
 ];

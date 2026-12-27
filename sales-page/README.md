@@ -1,6 +1,6 @@
 # Sales page
 
-GetRanked Marketing's page that sells any preview website, in the GetRanked colors (`src/theme/theme.css`). The link decides which site it shows and whose name is on it.
+GetRanked Marketing's page that sells any preview website to any local service business, in the GetRanked colors (`src/theme/theme.css`). The link decides which site it shows and whose name is on it.
 Hosted on Heysegment (site `WEGEJ60RNDPX`), kept out of search.
 
     /?site=<12 character site id>&name=<business name>
@@ -9,7 +9,7 @@ Make links at `/make-link`: paste the preview address, type the business name, c
 
 ## What to change, and where
 
-Everything is in `src/data/sales.ts`: brand, price, hosting price, what is included, steps, questions.
+Everything is in `src/data/sales.ts`: brand, price, monthly price, what is included, steps, questions, and the sample websites (`trades`).
 
 - `paymentLink`: a Stripe Payment Link. The site id is added as `client_reference_id`, so each payment says which website it is for.
 - `bookingLink`: a Calendly or other booking link. The site id is added as `utm_content`.
@@ -20,6 +20,8 @@ While a link is empty, its button says it is not connected yet.
 ## Good to know
 
 - Only preview sites on `previewHost` can be shown, so nobody can use the page to frame another website.
+- With a link, the top of the page and the "See it before you buy" card both show that business's own homepage. On a phone the top one shows its phone layout.
+- Without a link, the page shows four sample trades. Their pictures are AI made photos inside made up websites, and the page says so.
 - The preview is live: push a change to a business's site and its sales link shows it.
 - Forms inside the preview are real and save entries to that site.
 - Opened without a link, the page asks for a website and an email instead of showing a preview. Those requests save as `previewRequest` entries on this site. No email or text goes out about them.

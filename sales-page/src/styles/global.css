@@ -1,10 +1,9 @@
 @import "tailwindcss";
 @import "../theme/theme.css";
 
-/* The dark band, with the faint lines of lap siding. */
-@utility wall {
+/* The dark band. */
+@utility night {
   background-color: var(--color-primary);
-  background-image: repeating-linear-gradient(transparent 0 46px, color-mix(in srgb, var(--color-card) 7%, transparent) 46px 48px);
   color: var(--color-primary-foreground);
 }
 @utility headline {
@@ -40,7 +39,7 @@
   outline: 3px solid var(--color-ring);
   outline-offset: 3px;
 }
-.wall :focus-visible { outline-color: var(--color-card); }
+.night :focus-visible { outline-color: var(--color-card); }
 .paper :focus-visible { outline-color: var(--color-ring); }
 .bg-accent :focus-visible { outline-color: var(--color-foreground); }
 

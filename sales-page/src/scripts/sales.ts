@@ -21,17 +21,21 @@ if (site && name) {
   document.title = `A new website for ${name} | ${sales.brand}`;
 }
 
-/* Their homepage, live: a picture of it at 1280 wide, scaled to the card. Every link to it opens it full size. */
-const stage = find("[data-stage]");
-const frame = find<HTMLIFrameElement>("[data-frame]");
-if (site && stage && frame) {
+/* Their homepage, live: a picture of it at 1280 wide, scaled to its box. The "phone" box shows the
+   phone layout instead when it is itself phone sized. Every link to it opens it full size. */
+if (site) {
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-site-link]")) link.href = previewUrl(site);
-  frame.src = previewUrl(site);
-  new ResizeObserver(() => {
-    const { clientWidth: w, clientHeight: h } = stage;
-    const scale = w / 1280;
-    Object.assign(frame.style, { width: "1280px", height: `${h / scale}px`, transform: `scale(${scale})` });
-  }).observe(stage);
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-stage]")) {
+    const frame = stage.querySelector<HTMLIFrameElement>("[data-frame]");
+    if (!frame) continue;
+    new ResizeObserver(() => {
+      const { clientWidth: w, clientHeight: h } = stage;
+      const wide = stage.dataset.stage === "phone" && w < 520 ? 390 : 1280;
+      const scale = w / wide;
+      Object.assign(frame.style, { width: `${wide}px`, height: `${h / scale}px`, transform: `scale(${scale})` });
+    }).observe(stage);
+    frame.src = previewUrl(site);
+  }
 }
 
 /* Pay and book. The site's id goes along, so a payment or a booking says which website it is for. */
