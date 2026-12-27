@@ -58,6 +58,8 @@ export interface Service {
   quiz: QuizService;
   icon: string;
   blurb: string;
+  /** What "Learn more" shows, from the service pages of the current website. */
+  details: { name: string; note: string }[];
   photo: Photo;
 }
 
@@ -68,6 +70,12 @@ const services: Service[] = [
     quiz: "Replacement windows",
     icon: "window",
     blurb: "Every window is made to fit your opening, then put in by a certified crew.",
+    details: [
+      { name: "Foam filled frames", note: "Vinyl frames with several air pockets inside, packed with foam to hold heat in and cold out." },
+      { name: "Easy to clean", note: "Double hung windows tilt in, so you wash both sides from inside your home." },
+      { name: "Eight styles", note: "From double hung and sliding to bay, bow and garden windows." },
+      { name: "Covered as long as you own them", note: "Labor, glass and service calls are part of the warranty." },
+    ],
     photo: photos.coveredPorch,
   },
   {
@@ -76,6 +84,11 @@ const services: Service[] = [
     quiz: "Vinyl siding",
     icon: "siding",
     blurb: "Straight lap, dutch lap, board and batten, shake and scalloped. We cover the boards under your roof edge too.",
+    details: [
+      { name: "No more painting", note: "It will not peel, crack or rot like wood, so you never scrape or sand again." },
+      { name: "The look of real wood", note: "Cedar grain you can see up close, in many styles and colors." },
+      { name: "Color that stays", note: "Fading is covered by our warranty, along with the labor." },
+    ],
     photo: photos.creamSiding,
   },
   {
@@ -84,6 +97,11 @@ const services: Service[] = [
     quiz: "Stacked stone",
     icon: "stone",
     blurb: "Manufactured stone for columns, porches and the front of your home.",
+    details: [
+      { name: "As much or as little as you like", note: "Cover the whole home, one wall, or just the columns and porch." },
+      { name: "Many styles and colors", note: "Pick a stone that suits the siding or brick you already have." },
+      { name: "Easy to live with", note: "It looks like cut stone and needs very little care." },
+    ],
     photo: photos.stoneColumns,
   },
   {
@@ -92,6 +110,11 @@ const services: Service[] = [
     quiz: "Patio doors",
     icon: "door",
     blurb: "Glass doors that slide easy and lock tight. Covered by the same warranty as our windows.",
+    details: [
+      { name: "Smooth to slide", note: "Each panel rolls on brass wheels with steel ball bearings that can be adjusted." },
+      { name: "Strong frames", note: "Metal inside the upright pieces adds strength, and deep seals help keep the drafts out." },
+      { name: "Built for the view", note: "Slim frames leave more glass. Add a window above the door for even more light." },
+    ],
     photo: photos.patioDoor,
   },
   {
@@ -100,6 +123,12 @@ const services: Service[] = [
     quiz: "Gutters",
     icon: "gutter",
     blurb: "Aluminum gutters cut at your home in one long piece, 5 or 6 inches wide. Guards keep the leaves out.",
+    details: [
+      { name: "No seams along the run", note: "Heavy aluminum, cut on site to the length of your roof." },
+      { name: "Hidden hangers", note: "Nothing showing from the ground, and a strong hold in heavy rain." },
+      { name: "Guards if you want them", note: "They keep leaves out so the water keeps moving." },
+      { name: "Lifetime warranty", note: "Our gutters are covered too." },
+    ],
     photo: photos.gutters,
   },
   {
@@ -108,6 +137,12 @@ const services: Service[] = [
     quiz: "Screen room or sunroom",
     icon: "room",
     blurb: "Turn a patio or porch into a room you can use, with screens or with glass.",
+    details: [
+      { name: "Built by hand at your home", note: "We do not put up a kit. Your room is made on site to fit your house." },
+      { name: "Three frame colors", note: "Choose white, bronze or clay for your screen room." },
+      { name: "A roof if you need one", note: "Our insulated roof is 3 inches thick and has a lifetime warranty." },
+      { name: "Sunrooms for all year", note: "Add outlets, a ceiling fan, heating and cooling." },
+    ],
     photo: photos.screenRoom,
   },
   {
@@ -116,6 +151,11 @@ const services: Service[] = [
     quiz: "Deck",
     icon: "deck",
     blurb: "The old deck comes out and a solid new one goes in, with rails and steps.",
+    details: [
+      { name: "Out with the old", note: "We take the worn deck down before the new one goes up." },
+      { name: "Rails and steps", note: "Both are part of the build, so your deck is ready to use." },
+      { name: "One exact price", note: "John measures at your home and writes the price down before any work starts." },
+    ],
     photo: photos.deck,
   },
 ];

@@ -1,0 +1,116 @@
+---
+/** The sales page. The link says which preview site to show and whose it is. */
+import Layout from "@/layouts/Layout.astro";
+import Actions from "@/components/Actions.astro";
+import { included, questions, sales, steps } from "@/data/sales";
+const gutter = "px-[max(5vw,1.125rem)]";
+const toggle = "min-h-11 rounded px-4 text-sm font-bold aria-pressed:bg-foreground aria-pressed:text-background";
+---
+
+<Layout title={`Your new website is ready | ${sales.brand}`} description="We built you a new website. Look around in it, then keep it or book a call.">
+  <main>
+  <p data-when="open" class:list={["bg-accent py-2.5 text-center font-bold leading-snug text-accent-foreground", gutter]}>
+    {sales.price} for the first {sales.offer.spots} companies, or until {sales.offer.endsText}, whichever comes first.<span data-left></span>
+  </p>
+
+    <section class:list={["wall pb-14 pt-5 sm:pb-20", gutter]}>
+      <div class="mx-auto max-w-[77.5rem]">
+        <p class="font-heading text-xl font-extrabold">{sales.brand}</p>
+        <div class="mt-8 grid items-end gap-x-14 gap-y-7 lg:mt-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div>
+            <h1 class="headline text-[clamp(2.1rem,4.4vw,3.4rem)]"><span data-name-lead></span><span data-headline>Your new website is ready</span></h1>
+            <p class="mt-4 max-w-[36rem] text-lg leading-relaxed sm:text-[1.1875rem]" data-when="site">We already built it. This is a working website, so scroll it, tap the buttons and try the menu.</p>
+            <p class="mt-4 max-w-[36rem] text-lg leading-relaxed sm:text-[1.1875rem]" data-when="nosite">Open the link we sent you to see your website here.</p>
+          </div>
+          <Actions class="lg:justify-self-end" />
+        </div>
+
+        <div data-when="site" class="mt-9">
+          <div class="overflow-hidden rounded-lg bg-card text-card-foreground shadow-2xl shadow-foreground/60">
+            <div class="flex items-center gap-2 bg-border px-3 py-2">
+              <div class="hidden gap-1 sm:flex" role="group" aria-label="Screen size">
+                <button type="button" data-view="computer" aria-pressed="true" class={toggle}>Computer</button>
+                <button type="button" data-view="phone" aria-pressed="false" class={toggle}>Phone</button>
+              </div>
+              <a data-full href="/" target="_blank" rel="noopener" class="ml-auto inline-flex min-h-11 items-center rounded px-3 text-sm font-bold underline underline-offset-4">Open it full screen</a>
+            </div>
+            <div data-stage class="relative h-[70svh] max-h-[46rem] min-h-[26rem] overflow-hidden bg-muted">
+              <iframe data-frame title="Your new website" class="absolute left-0 top-0 origin-top-left border-0 bg-card" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class:list={["bg-muted py-14 sm:py-20", gutter]} id="price">
+      <div class="mx-auto max-w-[77.5rem]">
+        <h2 class="headline max-w-[22ch] text-[clamp(1.8rem,3.5vw,2.6rem)]">Keep it, or talk to us first</h2>
+        <div class="mt-9 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div class="flex flex-col gap-5 rounded bg-accent p-6 text-accent-foreground sm:p-10">
+            <h3 class="text-xl font-extrabold">Your new website</h3>
+            <p class="headline text-[clamp(3.2rem,6.5vw,5.1rem)] !leading-none" data-when="open">{sales.price} <span class="text-lg font-semibold tracking-normal">paid once</span></p>
+            <p class="text-[1.0625rem] font-semibold" data-when="open">Then {sales.hosting} a month for hosting and upkeep after 60 days, only if you say yes.</p>
+            <p class="text-lg font-semibold" data-when="closed">The {sales.price} price has ended. Book a call and we will give you today’s price.</p>
+            <ul class="grid list-disc gap-2 pl-5 text-[1.0625rem] sm:grid-cols-2 sm:gap-x-10">
+              {included.map((item) => <li>{item}</li>)}
+            </ul>
+            <button type="button" data-go="pay" data-when="open" class="mt-auto min-h-13 rounded bg-foreground px-6 py-3 text-[1.0625rem] font-bold text-background hover:bg-foreground/85">Get this website for {sales.price}</button>
+            <p data-go-note role="status" hidden class="rounded bg-card px-4 py-3 text-[0.9375rem] font-semibold"></p>
+          </div>
+          <div class="flex flex-col gap-5 rounded bg-card p-6 text-card-foreground ring-2 ring-inset ring-foreground sm:p-10">
+            <h3 class="text-xl font-extrabold">Rather talk first?</h3>
+            <p class="text-[1.0625rem] leading-relaxed">Pick a time that suits you. We will walk through your website together, note what you want changed and answer your questions.</p>
+            <p class="text-[1.0625rem] leading-relaxed">You do not need a call to buy. It is here if you want one.</p>
+            <button type="button" data-go="book" class="mt-auto min-h-13 rounded px-6 py-3 text-[1.0625rem] font-bold ring-2 ring-inset ring-foreground hover:bg-muted">Book a call</button>
+            <p data-go-note role="status" hidden class="rounded bg-muted px-4 py-3 text-[0.9375rem] font-semibold"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class:list={["py-14 sm:py-20", gutter]}>
+      <div class="mx-auto grid max-w-[77.5rem] gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <div>
+          <h2 class="headline text-[clamp(1.8rem,3.5vw,2.6rem)]">Live in 15 business days, or your money back</h2>
+          <p class="mt-4 max-w-[34rem] text-[1.0625rem] leading-relaxed">The clock starts once we have your logo, photos and changes. If your website is not live 15 business days later, we refund everything you paid.</p>
+        </div>
+        <ol class="divide-y divide-border border-y border-border">
+          {steps.map((step) => (
+            <li class="py-4"><h3 class="text-xl font-extrabold leading-tight">{step.name}</h3><p class="mt-1 text-[1.0625rem] leading-relaxed text-muted-foreground">{step.note}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class:list={["bg-muted py-14 sm:py-20", gutter]}>
+      <div class="mx-auto grid max-w-[77.5rem] gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <h2 class="headline text-[clamp(1.8rem,3.5vw,2.6rem)]">Questions owners ask</h2>
+        <div class="divide-y divide-foreground/20 border-y border-foreground/20">
+          {questions.map((item, i) => (
+            <details open={i === 0}>
+              <summary class="cursor-pointer py-4 text-lg font-bold">{item.q}</summary>
+              <p class="max-w-[38rem] pb-5 text-[1.0625rem] leading-relaxed">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class:list={["wall py-14 sm:py-20", gutter]}>
+      <div class="mx-auto flex max-w-[77.5rem] flex-wrap items-center justify-between gap-x-14 gap-y-7">
+        <h2 class="headline max-w-[20ch] text-[clamp(1.8rem,3.5vw,2.6rem)]">It is built. Say yes and we will finish it.</h2>
+        <Actions />
+      </div>
+    </section>
+  </main>
+
+  <footer class:list={["py-7 text-[0.9375rem]", gutter]}>
+    <div class="mx-auto flex max-w-[77.5rem] flex-wrap justify-between gap-x-8 gap-y-2">
+      <p>{sales.brand} builds websites for siding and window companies in the United States.</p>
+      <a href="/privacy" class="underline underline-offset-4">Privacy</a>
+    </div>
+  </footer>
+</Layout>
+<script>
+  import "@/scripts/sales.ts";
+</script>

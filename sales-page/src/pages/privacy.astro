@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { sales } from "@/data/sales";
+---
+
+<Layout title={`Privacy | ${sales.brand}`} description="What this page collects and where it goes.">
+  <main class="mx-auto max-w-[44rem] px-[max(5vw,1.125rem)] py-14 text-[1.0625rem] leading-relaxed">
+    <h1 class="headline text-4xl">Privacy</h1>
+    <p class="mt-6">This page has no forms and does not track you.</p>
+    <p class="mt-4">The website shown inside it is a draft. If you fill in a form in the draft, what you type is saved so we can check that the form works.</p>
+    <p class="mt-4">When you pay or book a call, you go to the payment or calendar company we use. They handle your details under their own privacy policy. We receive your name, your contact details and which draft you were looking at. We never see your full card number.</p>
+    <p class="mt-8"><a href="/" class="font-bold underline underline-offset-4">Back</a></p>
+  </main>
+</Layout>

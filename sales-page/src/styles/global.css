@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "../theme/theme.css";
+
+/* Lap siding: a shadow line and a light edge every 48px. */
+@utility wall {
+  background-color: var(--color-primary);
+  background-image: repeating-linear-gradient(
+    transparent 0 45px,
+    color-mix(in srgb, var(--color-foreground) 28%, transparent) 45px 47px,
+    color-mix(in srgb, var(--color-card) 12%, transparent) 47px 48px
+  );
+  color: var(--color-primary-foreground);
+}
+@utility headline {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    scroll-padding-top: 1rem;
+  }
+  html, body { overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-heading); }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+/* The page's states: the offer (its date and count are in src/data/sales.ts) and whether the
+   link named a site. Outside any layer, so they win over a button's own display utility. */
+[data-offer="closed"] [data-when="open"],
+[data-offer="open"] [data-when="closed"],
+[data-site="none"] [data-when="site"],
+[data-site="shown"] [data-when="nosite"] {
+  display: none;
+}
+
+:focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 3px;
+}
+.wall :focus-visible { outline-color: var(--color-card); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

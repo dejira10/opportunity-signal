@@ -1,0 +1,47 @@
+---
+/**
+ * ServiceDialog — what "Learn more" on a service card opens: the photo, the
+ * details, and the quote button that starts the quiz on that service.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Button from "@/components/ui/Button.astro";
+import type { Service } from "@/data/business";
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+const titleId = `about-${service.slug}-title`;
+---
+
+<dialog id={`about-${service.slug}`} data-service-dialog aria-labelledby={titleId} class="service-dialog m-auto w-[min(44rem,calc(100vw-1.5rem))] max-w-none rounded-2xl bg-card p-0 text-card-foreground shadow-2xl shadow-foreground/40">
+  <div class="relative">
+    <img src={service.photo.src} alt="" width={service.photo.width} height={service.photo.height} loading="lazy" class="aspect-[2/1] w-full sm:aspect-[5/2] short:aspect-[4/1] object-cover" />
+    <button type="button" data-service-close aria-label="Close" class="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-md shadow-foreground/20 hover:bg-muted">
+      <Icon name="close" class="size-5" stroke={2} />
+    </button>
+  </div>
+  <div class="p-5 sm:p-7">
+    <h3 id={titleId} class="text-2xl font-bold tracking-tight">{service.name}</h3>
+    <p class="mt-2 text-muted-foreground">{service.blurb}</p>
+    <ul role="list" class="mt-5 grid gap-x-8 gap-y-4 border-t border-border pt-5 sm:grid-cols-2">
+      {service.details.map((detail) => (
+        <li class="leading-snug"><span class="font-semibold">{detail.name}</span><span class="mt-0.5 block text-[0.9375rem] text-muted-foreground">{detail.note}</span></li>
+      ))}
+    </ul>
+    <Button quiz={{ from: `Learn more, ${service.name}`, service: service.quiz }} class="mt-6 w-full">Get a free quote</Button>
+  </div>
+</dialog>
+
+<style>
+  .service-dialog {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+  }
+  .service-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+  }
+  :global(html:has(.service-dialog[open])) {
+    overflow: hidden;
+  }
+</style>

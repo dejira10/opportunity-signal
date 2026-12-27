@@ -9,7 +9,7 @@
  *   light    white, on a dark band
  *
  * `quiz` makes it open the quote pop up; pass a service or a town to answer
- * that question ahead of time.
+ * that question ahead of time. `learnMore` opens that service's details.
  */
 import Icon from "./Icon.astro";
 
@@ -23,9 +23,10 @@ interface Props {
   type?: "button" | "submit";
   external?: boolean;
   quiz?: { from: string; service?: string; town?: string };
+  learnMore?: string;
   "aria-label"?: string;
 }
-const { href, variant = "quote", size = "md", icon, iconRight, class: className, type = "button", external = false, quiz, "aria-label": ariaLabel } = Astro.props;
+const { href, variant = "quote", size = "md", icon, iconRight, class: className, type = "button", external = false, quiz, learnMore, "aria-label": ariaLabel } = Astro.props;
 
 const SIZE = {
   sm: "min-h-11 gap-2 px-4 py-2 text-sm",
@@ -41,6 +42,7 @@ const VARIANT = {
 }[variant];
 const classes = ["inline-flex items-center justify-center rounded-full text-center font-semibold whitespace-nowrap transition-colors", SIZE, VARIANT, className];
 const quizAttrs = quiz === undefined ? {} : { "data-quiz-open": "", "data-quiz-from": quiz.from, "data-quiz-service": quiz.service, "data-quiz-area": quiz.town, "aria-haspopup": "dialog" as const };
+const learnAttrs = learnMore === undefined ? {} : { "data-service-open": learnMore, "aria-haspopup": "dialog" as const };
 ---
 
 {href !== undefined ? (
@@ -50,7 +52,7 @@ const quizAttrs = quiz === undefined ? {} : { "data-quiz-open": "", "data-quiz-f
     {iconRight && <Icon name={iconRight} class="size-4" stroke={2} />}
   </a>
 ) : (
-  <button type={type} class:list={classes} aria-label={ariaLabel} {...quizAttrs}>
+  <button type={type} class:list={classes} aria-label={ariaLabel} {...quizAttrs} {...learnAttrs}>
     {icon && <Icon name={icon} class="size-5" stroke={2} />}
     <slot />
     {iconRight && <Icon name={iconRight} class="size-4" stroke={2} />}

@@ -1,0 +1,36 @@
+---
+/** Layout — the document. Every page is kept out of search: each link is meant for one business. */
+import { Font } from "astro:assets";
+import "@/styles/global.css";
+import { themeColor } from "@/lib/theme-color";
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "") || "/", Astro.site ?? Astro.url.origin).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="heysegment:analytics" content="consent-required" />
+    <meta name="robots" content="noindex, nofollow" />
+    {themeColor !== undefined && <meta name="theme-color" content={themeColor} />}
+    <link rel="icon" href="https://assets.heysegment.com/site-assets/XN9FXC7Y7B19.svg" />
+    <Font cssVariable="--font-provider-body" preload />
+    <Font cssVariable="--font-provider-heading" preload />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body data-offer="open" data-site="none">
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "heading": { "family": "Archivo", "weights": [700, 800], "fallback": "sans-serif" },
+  "body": { "family": "Archivo", "weights": [400, 600, 700], "fallback": "sans-serif" }
+}

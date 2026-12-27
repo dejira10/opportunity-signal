@@ -11,6 +11,7 @@ Built with Astro and Tailwind, hosted on Heysegment (site `0JQC9C6M0BS6`).
 | Colors | `src/theme/theme.css` |
 | Fonts | `src/theme/font-manifest.json` |
 | Home page sections | `src/components/home/` |
+| "Learn more" pop ups on the service cards | `details` in `src/data/business.ts`, `src/components/home/ServiceDialog.astro` |
 | Quote quiz, in the hero and the pop up | `src/components/quiz/`, `src/scripts/quiz.ts` |
 | Call back form | `src/components/home/FinalCta.astro`, `src/scripts/contact-form.ts` |
 | Open now chip | `src/scripts/open-status.ts` |
