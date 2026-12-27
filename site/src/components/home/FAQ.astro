@@ -22,7 +22,7 @@ import { reveal } from "@/lib/reveal";
       </div>
     </div>
     <div class="divide-y divide-border rounded-2xl bg-background/60 px-5 ring-1 ring-border sm:px-8 lg:col-span-7" {...reveal({ delay: 120 })}>
-      {business.faqs.map((item, i) => <FaqItem question={item.question} answer={item.answer} open={i === 0} />)}
+      {business.faqs.map((item, i) => <FaqItem question={item.question} answer={item.answer} link={item.link} open={i === 0} />)}
     </div>
   </div>
 </Section>

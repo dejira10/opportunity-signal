@@ -63,3 +63,11 @@ The current platform validation contract expects these exact files:
 
 It validates the theme (the closed palette and its 12 color tokens, the two font
 tokens), the manifest-driven font wiring, and a successful production build.
+
+## Cost page
+
+`/siding-cost` shows low, medium and high averages for every service. All the
+numbers live in `src/data/costs.ts`, with the source link and the date checked
+for each one. They are published averages, not Elkins prices: once the owner
+confirms real prices, change them there and the cost page, the service pop-ups
+and the home page questions all follow.

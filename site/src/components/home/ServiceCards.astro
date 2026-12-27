@@ -1,9 +1,11 @@
 ---
-/** Every service, two cards a row: their photo on the left, the job on the right. */
+/** Every service, two cards a row. "Learn more" opens its pop-up: services have no pages of their own yet. */
 import { business } from "@/data/business";
 import Section from "@/components/layout/Section.astro";
 import SectionHeader from "@/components/layout/SectionHeader.astro";
 import Icon from "@/components/ui/Icon.astro";
+import ServiceDialog from "@/components/home/ServiceDialog.astro";
+import { COST_PAGE } from "@/data/costs";
 import QuoteButton from "@/components/quote/QuoteButton.astro";
 import { stagger } from "@/lib/reveal";
 ---
@@ -35,12 +37,19 @@ import { stagger } from "@/lib/reveal";
             <ul class="mt-4 flex flex-wrap gap-1.5" role="list" aria-label={`${service.name} covers`}>
               {service.chips.map((chip) => <li class="rounded-full px-2.5 py-1 text-[0.8rem] font-medium leading-tight text-foreground ring-1 ring-border">{chip}</li>)}
             </ul>
-            <div class="mt-auto pt-5">
+            <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
               <QuoteButton from={`${service.name} card`} service={service.quiz} size="sm" aria-label={`Get a quote for ${service.name.toLowerCase()}`}>Get a quote</QuoteButton>
+              <button type="button" data-details-open={`details-${service.slug}`} aria-haspopup="dialog" aria-label={`Learn more about ${service.name.toLowerCase()}`} class="cursor-pointer py-2 text-[0.95rem] font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-foreground">Learn more</button>
             </div>
           </div>
         </article>
       </li>
     ))}
   </ul>
+
+  <p class="mt-10 text-center text-lg">
+    <a href={COST_PAGE} class="font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-8 hover:text-accent-foreground">See what siding costs in Mobile</a>
+  </p>
 </Section>
+
+{business.services.map((service) => <ServiceDialog service={service} />)}

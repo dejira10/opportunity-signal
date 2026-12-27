@@ -1,0 +1,131 @@
+---
+/** What everything costs, on average. Every number comes from src/data/costs.ts, sources included. */
+import Layout from "@/layouts/Layout.astro";
+import Breadcrumbs from "@/components/global/Breadcrumbs.astro";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/layout/Heading.astro";
+import Section from "@/components/layout/Section.astro";
+import SectionHeader from "@/components/layout/SectionHeader.astro";
+import FaqItem from "@/components/ui/FaqItem.astro";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+import { business, photos } from "@/data/business";
+import { COST_ANSWER, COST_NOTE, COST_PAGE, costFactors, costFaqs, costIncludes, costs, rangeText, times } from "@/data/costs";
+import { phoneHref } from "@/lib/contact";
+import { backgroundPhoto } from "@/lib/photo";
+import { reveal, stagger } from "@/lib/reveal";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: costFaqs.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })),
+};
+const LEVELS = [
+  { key: "low", label: "Low" },
+  { key: "medium", label: "Medium" },
+  { key: "high", label: "High" },
+] as const;
+---
+
+<Layout
+  seo={{
+    title: "Siding Cost in Mobile, AL",
+    description: "What siding costs in Mobile, AL, with low, medium and high averages for vinyl, fiber cement, windows, gutters, screen rooms and decks. Free estimates.",
+  }}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <section class="relative isolate overflow-hidden bg-foreground text-background">
+    <div class="absolute inset-0 -z-20 bg-cover bg-center" style={backgroundPhoto(photos.marshDusk.src)} aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/95 via-foreground/85 to-foreground/60" aria-hidden="true"></div>
+    <Container class="pb-16 pt-28 lg:pb-20 lg:pt-28 short:pb-12 short:pt-24">
+      <Breadcrumbs trail={[{ label: "Cost", href: COST_PAGE }]} variant="overlay" contained={false} />
+      <div class="mt-6 grid items-center gap-10 lg:grid-cols-[1fr_30rem] lg:gap-14">
+        <div>
+          <Heading as="h1" size="display" class="font-semibold! lg:text-6xl! xl:text-[4.1rem]! xl:short:text-[3.5rem]!">How Much Does Siding Cost <span class="italic text-accent">in Mobile, AL?</span></Heading>
+          <p class="mt-5 max-w-xl text-xl/relaxed font-medium text-background">{COST_ANSWER}</p>
+          <p class="mt-3 max-w-xl text-base/relaxed text-background/95">{COST_NOTE}</p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <QuoteButton from="Cost page, top">Get my exact price</QuoteButton>
+            <a href={phoneHref} class="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-background/10 px-7 py-4 text-base font-semibold ring-1 ring-background/40 transition-colors hover:bg-background/20"><Icon name="phone" class="size-5 text-accent" stroke={2} /> Call {business.phone}</a>
+          </div>
+        </div>
+        <nav aria-labelledby="cost-list" class="rounded-2xl bg-card p-3 text-foreground shadow-2xl sm:p-4">
+          <h2 id="cost-list" class="px-3 pb-2 pt-1.5 text-xl font-medium">Average medium range, <span class="italic text-accent-foreground">by service</span></h2>
+          <ul class="divide-y divide-border" role="list">
+            {costs.map((cost) => (
+              <li>
+                <a href={`#${cost.slug}`} class="flex items-center justify-between gap-4 rounded-lg px-3 py-2 transition-colors hover:bg-background">
+                  <span class="text-base font-medium leading-tight">{cost.name}</span>
+                  <span class="shrink-0 text-right"><span class="block font-semibold leading-tight text-primary">{rangeText(cost.medium.range)}</span><span class="block text-[0.8rem] leading-tight text-muted-foreground">{cost.unit}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </Container>
+  </section>
+
+  <Section tone="page" id="ranges">
+    <SectionHeader eyebrow="Service by service" heading="Low, medium and high," accent="in plain numbers." lead="Installed averages for everything we do. Each one says whether it comes from Mobile or from national guides." align="left" />
+    <div class="divide-y divide-border border-t border-border">
+      {costs.map((cost) => (
+        <section id={cost.slug} aria-labelledby={`${cost.slug}-title`} class="grid scroll-mt-20 gap-7 py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
+          <div class="lg:col-span-4">
+            <Heading as="h3" size="card" class="text-[1.9rem]!"><span id={`${cost.slug}-title`}>{cost.name}</span></Heading>
+            <p class="mt-1.5 text-[0.95rem] font-semibold text-accent-foreground">{cost.basis}</p>
+            <p class="mt-3 text-base/relaxed text-muted-foreground">{cost.intro}</p>
+            <QuoteButton from={`Cost page, ${cost.name.toLowerCase()}`} service={cost.quiz} size="sm" class="mt-5" aria-label={`Get my exact price for ${cost.name.toLowerCase()}`}>Get my exact price</QuoteButton>
+          </div>
+          <div class="lg:col-span-8">
+            <ul class="grid gap-2 sm:grid-cols-3 sm:gap-4" role="list" data-price-cards>
+              {LEVELS.map(({ key, label }) => (
+                <li class:list={["rounded-2xl px-4 py-3.5 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-4 sm:p-5", key === "medium" ? "bg-foreground text-background" : "bg-card ring-1 ring-border"]}>
+                  <p class:list={["text-sm font-bold uppercase tracking-[0.16em]", key === "medium" ? "text-accent" : "text-accent-foreground"]}>{label}</p>
+                  <p class="font-heading text-[1.35rem] font-medium leading-[1.1] tracking-tight max-sm:whitespace-nowrap max-sm:text-right sm:mt-2 sm:text-[1.7rem] sm:text-balance">{rangeText(cost[key].range)}</p>
+                  <p class:list={["text-sm max-sm:col-start-2 max-sm:row-start-2 max-sm:text-right sm:mt-1.5", key === "medium" ? "text-background/95" : "text-muted-foreground"]}><span class="max-sm:inline-block max-sm:max-w-[8.5rem]">{cost.unit}</span></p>
+                  <p class:list={["text-[0.95rem]/snug max-sm:col-start-1 max-sm:row-start-2 max-sm:mt-0.5 sm:mt-3 sm:border-t sm:pt-3", key === "medium" ? "border-background/25 text-background" : "border-border text-foreground"]}>{cost[key].line}</p>
+                </li>
+              ))}
+            </ul>
+            {cost.example && <p class="mt-4 text-base/relaxed text-muted-foreground">{cost.example.job}, medium range, comes to about <strong class="font-semibold text-foreground">{rangeText(times(cost.medium.range, cost.example.amount))}</strong>.</p>}
+          </div>
+        </section>
+      ))}
+    </div>
+  </Section>
+
+  <Section tone="dark">
+    <SectionHeader eyebrow="What moves the price" heading="Same street," accent="different number." tone="dark" align="left" />
+    <ul class="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4" role="list">
+      {costFactors.map((factor, i) => (
+        <li class="border-t border-background/25 pt-6" {...stagger(i)}>
+          <Icon name={factor.icon} class="size-7 text-accent" stroke={1.5} />
+          <h3 class="mt-4 text-2xl font-medium leading-tight">{factor.title}</h3>
+          <p class="mt-2 text-base/relaxed text-background/95">{factor.text}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="card">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHeader eyebrow="With every job" heading="What comes" accent="with our price." align="left" gap="none" />
+        <ul class="mt-7 space-y-3.5" role="list" {...reveal({ delay: 150 })}>
+          {costIncludes.map((item) => <li class="flex items-start gap-3 text-lg/snug font-medium"><Icon name="tick" class="mt-0.5 size-5 shrink-0 text-accent-foreground" stroke={2.2} /> {item}</li>)}
+        </ul>
+        <QuoteButton from="Cost page, what comes with it" class="mt-9">Get my exact price</QuoteButton>
+      </div>
+      <div class="lg:col-span-7">
+        <h2 class="mb-4 text-3xl font-medium leading-tight tracking-tight">Cost questions, <span class="italic text-accent-foreground">answered.</span></h2>
+        <div class="divide-y divide-border rounded-2xl bg-background/60 px-5 ring-1 ring-border sm:px-8">
+          {costFaqs.map((item, i) => <FaqItem question={item.question} answer={item.answer} open={i === 0} />)}
+        </div>
+      </div>
+    </div>
+  </Section>
+</Layout>

@@ -1,0 +1,69 @@
+---
+/**
+ * One service's details in a pop-up, opened by "Learn more" on its card. The
+ * price is an average from costs.ts, and "See average costs" goes to that
+ * service on the cost page.
+ */
+import type { Service } from "@/data/business";
+import { COST_PAGE, costOf, rangeText } from "@/data/costs";
+import Icon from "@/components/ui/Icon.astro";
+import QuoteButton from "@/components/quote/QuoteButton.astro";
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+const cost = costOf(service.slug);
+const id = `details-${service.slug}`;
+---
+
+<dialog id={id} data-service-dialog aria-labelledby={`${id}-title`} class="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(36rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto overscroll-contain rounded-2xl bg-card p-0 text-foreground shadow-2xl backdrop:bg-foreground/70 backdrop:backdrop-blur-sm">
+  <div class="flex items-start justify-between gap-4 p-6 pb-0 sm:p-8 sm:pb-0">
+    <div>
+      <h2 id={`${id}-title`} tabindex="-1" class="text-3xl font-medium leading-tight tracking-tight outline-none">{service.name}</h2>
+      <p class="mt-1 font-heading text-xl italic leading-snug text-accent-foreground">{service.subtitle}</p>
+    </div>
+    <button type="button" data-details-close aria-label="Close" class="-mr-2 -mt-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-muted"><Icon name="close" class="size-5" stroke={2} /></button>
+  </div>
+  <div class="p-6 pt-5 sm:p-8 sm:pt-5">
+    <img src={service.photo.src} alt="" width={service.photo.width} height={service.photo.height} loading="lazy" class="h-44 w-full rounded-xl object-cover object-top sm:h-52" />
+    <p class="mt-5 text-base/relaxed text-muted-foreground">{service.text}</p>
+    <ul class="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2" role="list" aria-label="What it covers">
+      {service.chips.map((chip) => <li class="flex items-center gap-2.5 text-base font-medium"><Icon name="tick" class="size-4 shrink-0 text-accent-foreground" stroke={2.2} /> {chip}</li>)}
+    </ul>
+    <div class="mt-5 rounded-xl bg-background px-5 py-4">
+      <p class="text-sm font-semibold text-accent-foreground">Average cost, not our price</p>
+      <p class="mt-1 font-heading text-2xl font-medium leading-tight">{rangeText(cost.medium.range)}</p>
+      <p class="mt-1 text-[0.95rem] text-muted-foreground">{cost.unit}. {cost.basis}.</p>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <QuoteButton from={`${service.name} details`} service={service.quiz} size="md">Get a quote</QuoteButton>
+      <a href={`${COST_PAGE}#${service.slug}`} class="py-2 font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-foreground">See average costs</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // Runs once for the page, whatever the number of pop-ups.
+  document.querySelectorAll<HTMLButtonElement>("[data-details-open]").forEach((button) => {
+    const dialog = document.getElementById(button.dataset.detailsOpen ?? "");
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    button.addEventListener("click", () => {
+      dialog.showModal();
+      document.documentElement.style.overflow = "hidden";
+      dialog.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    });
+    dialog.querySelector("[data-details-close]")?.addEventListener("click", () => dialog.close());
+    // The quote opens in its own pop-up: this one steps aside first.
+    dialog.querySelector("[data-quote-open]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("mousedown", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (document.querySelector("dialog[open]")) return;
+      document.documentElement.style.overflow = "";
+      button.focus({ preventScroll: true });
+    });
+  });
+</script>

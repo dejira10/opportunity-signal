@@ -237,7 +237,10 @@ if (dialog) {
   dialog.addEventListener("close", () => {
     document.documentElement.style.overflow = "";
     // A button inside a menu that has closed cannot take focus back.
-    if (opener && opener.offsetParent !== null) opener.focus({ preventScroll: true });
+    // One inside a service's pop-up hands it to the card that opened that pop-up.
+    const card = document.querySelector<HTMLElement>(`[data-details-open="${opener?.closest("dialog")?.id ?? ""}"]`);
+    const target = opener && opener.offsetParent !== null ? opener : card;
+    target?.focus({ preventScroll: true });
     opener = null;
   });
 }

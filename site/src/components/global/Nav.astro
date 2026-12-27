@@ -5,10 +5,12 @@
  * page scrolls or a menu opens. Below lg: a slide out menu, plus a bar fixed
  * to the bottom with Call and Instant Quote.
  *
- * The site is one page for now, so menu items jump to its sections. A town in
+ * The site is one page for now, so menu items jump to its sections, and Cost
+ * goes to the cost page. A town in
  * the menu opens the quote with that town already set.
  */
 import { business, type QuizTown } from "@/data/business";
+import { COST_PAGE } from "@/data/costs";
 import { phoneHref } from "@/lib/contact";
 import { MAIN_CONTENT_ID } from "@/lib/a11y";
 import Icon from "@/components/ui/Icon.astro";
@@ -35,8 +37,8 @@ const nav: Item[] = [
   },
   { label: "Who We Serve", href: "/#who-we-serve" },
   { label: "Gallery", href: "/#gallery" },
-  { label: "Reviews", href: "/#reviews" },
   { label: "About", href: "/#about" },
+  { label: "Cost", href: COST_PAGE },
   { label: "FAQ", href: "/#faq" },
 ];
 const { phone } = business;

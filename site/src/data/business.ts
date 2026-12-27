@@ -6,11 +6,22 @@
  * hours, rating, reviews) read on December 24, 2026.
  */
 import type { SiteSeo } from "@/lib/seo";
+import { COST_PAGE, costOf, rangeText, times } from "@/data/costs";
 import { photos } from "@/data/photos";
 
 export { beforeAfter, photos, work } from "@/data/photos";
 
 const phone = "(251) 634-9122";
+// The averages in the home page questions come from costs.ts, so they always match the cost page.
+const vinylRange = costOf("vinyl-siding").medium.range;
+const fiberRange = costOf("fiber-cement-siding").medium.range;
+const costLink = { label: "See average costs for every service", href: COST_PAGE };
+
+interface Faq {
+  question: string;
+  answer: string;
+  link?: { label: string; href: string };
+}
 export const SINCE = 1978;
 export const IN_MOBILE_SINCE = 1980;
 
@@ -240,12 +251,14 @@ export const business = {
     {
       question: "How much should a siding job cost?",
       answer:
-        "It depends on how much wall you have, the siding you choose and what shape the wood underneath is in. We measure your house and give you a free estimate, so you are looking at your own number and not a guess.",
+        `On average, vinyl siding runs ${rangeText(vinylRange)} per square foot of wall and fiber cement runs ${rangeText(fiberRange)}, installed. Those are national averages, not our prices. We measure your house and give you your own number for free.`,
+      link: costLink,
     },
     {
       question: "How much does it cost to put siding on a 1,500 or 2,000 square foot house?",
       answer:
-        "Floor size alone will not tell you. Siding is priced by wall area, so a two story house with gables takes more than a ranch with the same floor plan. Doors, windows and trim count too. We measure all of it for free.",
+        `At average prices, vinyl comes to about ${rangeText(times(vinylRange, 1200))} on a 1,500 square foot house and ${rangeText(times(vinylRange, 1700))} on a 2,000 square foot house. Siding is priced by wall area, so a two story house with gables takes more. Those are national averages, not our prices.`,
+      link: costLink,
     },
     {
       question: "How much wind can vinyl siding handle?",
@@ -270,5 +283,5 @@ export const business = {
       answer:
         "Yes. Our office is on Schillinger Road in Mobile, and we work in Spanish Fort, Daphne, Fairhope and Gulf Shores, plus the rest of Baldwin County and over into Mississippi.",
     },
-  ],
+  ] as Faq[],
 };

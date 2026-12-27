@@ -1,6 +1,7 @@
 ---
 /** Footer, on every page: who they are, services, towns, hours, the legal line. */
 import { business } from "@/data/business";
+import { COST_PAGE } from "@/data/costs";
 import { directionsHref, mailtoHref, phoneHref } from "@/lib/contact";
 import Icon from "@/components/ui/Icon.astro";
 import Logo from "@/components/ui/Logo.astro";
@@ -28,6 +29,7 @@ const link = "text-[0.95rem] text-background/95 transition-colors hover:text-acc
         <h2 class={colHeading}>Services</h2>
         <ul class="mt-4 space-y-2.5" role="list">
           {business.services.map((service) => <li><a href={`/#${service.slug}`} class={link}>{service.name}</a></li>)}
+          <li><a href={COST_PAGE} class={`${link} font-semibold`}>Average costs</a></li>
         </ul>
       </div>
       <div class="lg:col-span-2">
