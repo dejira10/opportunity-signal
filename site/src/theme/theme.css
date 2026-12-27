@@ -36,16 +36,16 @@
   --color-card-foreground:    #3d000f;
 
   --color-muted:              #e8e0d2;  /* quiet fills */
-  --color-muted-foreground:   #62545a;  /* body copy and captions on light bands */
+  --color-muted-foreground:   #4b3b42;  /* body copy and captions on light bands */
 
   --color-primary:            #5f011b;  /* their exact burgundy: icon squares, selected answers, links */
   --color-primary-foreground: #ffffff;  /* text on the burgundy */
 
   --color-accent:             #e1ac58;  /* warm gold: every quote button, and the italic phrase on dark and photo bands */
-  --color-accent-foreground:  #96304a;  /* a softer shade of their burgundy: the italic phrase and small labels on light bands */
+  --color-accent-foreground:  #8a2440;  /* a softer shade of their burgundy: the italic phrase and small labels on light bands */
 
   --color-border:             #e2d9c9;  /* dividers, thin warm outlines */
-  --color-ring:               #96304a;  /* focus rings */
+  --color-ring:               #8a2440;  /* focus rings */
 
   /* ── Fonts ──────────────────────────────────────────────────────────────────
      Two slots, closed the same way. The families, weights and fallbacks come

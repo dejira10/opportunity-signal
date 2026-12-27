@@ -64,7 +64,7 @@ const errorClass = "text-sm font-medium text-accent-foreground empty:hidden";
 >
   <div data-quiz-head>
     <p class:list={["text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-foreground squat:hidden", inDialog && "pr-10"]}>Free estimate</p>
-    <h2 id={`${id}-title`} class:list={["mt-1 text-[1.6rem] font-light leading-tight tracking-tight sm:text-[1.85rem] short:text-[1.6rem] squat:mt-0 squat:text-[1.45rem]", inDialog && "pr-10"]}>
+    <h2 id={`${id}-title`} class:list={["mt-1 text-[1.6rem] font-medium leading-tight tracking-tight sm:text-[1.85rem] short:text-[1.6rem] squat:mt-0 squat:text-[1.45rem]", inDialog && "pr-10"]}>
       Get your free quote <span class="whitespace-nowrap italic text-accent-foreground">in 30 seconds.</span>
     </h2>
     <div class="mt-4 flex items-center gap-3 short:mt-3 squat:mt-2">
@@ -94,7 +94,7 @@ const errorClass = "text-sm font-medium text-accent-foreground empty:hidden";
   <div data-quiz-steps class="mt-3 short:mt-2 squat:mt-1.5">
     {questions.map((question, q) => (
       <div data-step={question.name} data-off={q === 0 ? undefined : ""} inert={q !== 0} role="group" aria-labelledby={`${id}-${question.name}`}>
-        <h3 id={`${id}-${question.name}`} tabindex="-1" class="text-lg font-normal leading-snug outline-none sm:text-xl short:text-lg">{question.title}</h3>
+        <h3 id={`${id}-${question.name}`} tabindex="-1" class="text-lg font-medium leading-snug outline-none sm:text-xl short:text-lg">{question.title}</h3>
         <ul
           class:list={[
             "mt-3 grid grid-cols-2 gap-2 short:mt-2.5 squat:mt-2",
@@ -133,7 +133,7 @@ const errorClass = "text-sm font-medium text-accent-foreground empty:hidden";
     ))}
 
     <form data-step="contact" data-off="" inert novalidate aria-labelledby={`${id}-contact`}>
-      <h3 id={`${id}-contact`} tabindex="-1" class="text-lg font-normal leading-snug outline-none sm:text-xl short:text-lg">Where should we send your quote?</h3>
+      <h3 id={`${id}-contact`} tabindex="-1" class="text-lg font-medium leading-snug outline-none sm:text-xl short:text-lg">Where should we send your quote?</h3>
       <p class="mt-1 text-sm text-muted-foreground squat:hidden">Last one. We only use this to answer you.</p>
       <div class="mt-3 grid gap-3 sm:grid-cols-2 short:mt-2.5 short:gap-2.5">
         <div>
@@ -173,7 +173,7 @@ const errorClass = "text-sm font-medium text-accent-foreground empty:hidden";
     <div data-step="thanks" data-off="" inert role="group" aria-labelledby={`${id}-thanks`} class="text-center">
       <div class="flex h-full flex-col items-center justify-center py-4 short:py-2">
         <span class="grid size-14 place-items-center rounded-xl bg-primary text-accent short:size-12"><Icon name="tick" class="size-7" stroke={2} /></span>
-        <h3 id={`${id}-thanks`} tabindex="-1" class="mt-4 text-3xl font-light leading-tight outline-none short:mt-3 short:text-[1.7rem]">
+        <h3 id={`${id}-thanks`} tabindex="-1" class="mt-4 text-3xl font-medium leading-tight outline-none short:mt-3 short:text-[1.7rem]">
           Got it<span data-quiz-name></span>. <span class="italic text-accent-foreground">Thank you.</span>
         </h3>
         <p class="mx-auto mt-3 max-w-sm text-base/relaxed text-muted-foreground short:mt-2">

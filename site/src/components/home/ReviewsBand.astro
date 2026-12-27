@@ -21,8 +21,8 @@ const { rating, total, url, items } = business.reviews;
     <a href={url} target="_blank" rel="noopener" class="flex items-center gap-5 justify-self-start rounded-2xl bg-background/8 p-5 pr-7 ring-1 ring-background/20 transition-colors hover:bg-background/12" {...reveal({ delay: 150 })}>
       <span class="grid size-14 shrink-0 place-items-center rounded-full bg-card"><GoogleLogo class="size-8" /></span>
       <span>
-        <span class="flex items-center gap-3"><span class="font-heading text-5xl font-light leading-none">{rating.toFixed(1)}</span> <RatingStars rating={rating} starClass="size-5" /></span>
-        <span class="mt-1.5 block text-sm text-background/90">from {total} Google reviews</span>
+        <span class="flex items-center gap-3"><span class="font-heading text-5xl font-medium leading-none">{rating.toFixed(1)}</span> <RatingStars rating={rating} starClass="size-5" /></span>
+        <span class="mt-1.5 block text-sm text-background/95">from {total} Google reviews</span>
       </span>
     </a>
   </div>
@@ -33,7 +33,7 @@ const { rating, total, url, items } = business.reviews;
         <figure class:list={["flex h-full flex-col rounded-2xl bg-card p-6 text-foreground shadow-xl shadow-foreground/20 sm:p-7", i === 0 && "lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:p-10"]}>
           <div>
             <StarRating count={review.rating} class="flex gap-0.5" starClass="size-5" />
-            <blockquote class:list={["mt-4 font-heading font-light leading-snug", i === 0 ? "text-2xl sm:text-[2rem]" : "text-xl sm:text-2xl"]}>“{review.text}”</blockquote>
+            <blockquote class:list={["mt-4 font-heading font-normal leading-snug", i === 0 ? "text-2xl sm:text-[2rem]" : "text-xl sm:text-2xl"]}>“{review.text}”</blockquote>
           </div>
           <figcaption class="mt-auto flex shrink-0 items-center gap-3 pt-6 lg:pt-5">
             <span class="grid size-11 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground" aria-hidden="true">{review.initials}</span>

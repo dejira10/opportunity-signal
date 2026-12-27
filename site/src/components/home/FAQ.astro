@@ -14,7 +14,7 @@ import { reveal } from "@/lib/reveal";
   <div class="grid gap-12 lg:grid-cols-12">
     <div class="lg:col-span-5">
       <div class="lg:sticky lg:top-32">
-        <SectionHeader eyebrow="FAQ" heading="Good questions," accent="straight answers." lead="Don’t see yours? Call the office. We are open every day, 7 AM to 7 PM." align="left" gap="none" />
+        <SectionHeader eyebrow="FAQ" heading="Good questions," accent="straight answers." lead="Don’t see yours? Call the office. We are open every day, 7 AM to 7 PM." align="left" gap="none" />
         <div class="mt-8 flex flex-wrap gap-3" {...reveal({ delay: 250 })}>
           <a href={phoneHref} class="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-foreground px-6 py-3.5 text-[0.95rem] font-semibold text-background transition-colors hover:bg-primary"><Icon name="phone" class="size-4 text-accent" stroke={2} /> {business.phone}</a>
           <QuoteButton from="FAQ, get a quote" variant="outline" size="md" arrow={false}>Get a quote</QuoteButton>

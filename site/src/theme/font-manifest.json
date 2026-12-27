@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "heading": { "family": "Newsreader", "weights": [300, 400, 500], "fallback": "serif" },
+  "heading": { "family": "Newsreader", "weights": [400, 500, 600], "fallback": "serif" },
   "body": { "family": "Jost", "weights": [400, 500, 600, 700], "fallback": "sans-serif" }
 }

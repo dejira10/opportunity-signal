@@ -28,8 +28,8 @@ const callClass = "items-center justify-center gap-2.5 whitespace-nowrap rounded
     class="mx-auto grid max-w-7xl gap-x-12 px-5 pb-14 pt-24 sm:px-8 sm:pt-28 lg:min-h-[min(100svh,58rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:grid-rows-[1fr_auto_auto_1fr] lg:px-10 lg:pb-8 lg:pt-24 xl:gap-x-20 squat:pb-3 squat:pt-[4.75rem]"
   >
     <div class="lg:row-start-2">
-      <Eyebrow as="h1" variant="bar" tone="inverted" label="Siding Contractor in Mobile, AL" />
-      <Heading as="p" size="display" class="mt-5 text-[2.6rem] leading-[1.03] max-sm:text-wrap sm:text-6xl lg:text-[2.95rem] xl:text-[4.6rem] short:mt-4 xl:short:text-[3.5rem] xl:squat:text-[3.1rem]">
+      <Eyebrow as="h1" variant="bar" tone="inverted" label="Siding Contractor in Mobile, AL" class="text-[0.82rem] tracking-[0.16em] sm:text-base sm:tracking-[0.18em] lg:max-xl:text-sm lg:max-xl:tracking-[0.14em]" />
+      <Heading as="p" size="display" class="mt-4 font-semibold text-[2.35rem] leading-[1.05] max-sm:text-wrap sm:text-6xl lg:text-[2.7rem] xl:text-[4.15rem] short:mt-4 xl:short:text-[3.5rem] xl:squat:text-[3.1rem]">
         Mobile siding, windows and porches, <span class="block italic text-accent">built for Gulf weather.</span>
       </Heading>
       <a href={phoneHref} class:list={["mt-6 flex h-13 lg:hidden", callClass]}><Icon name="phone" class="size-5 text-accent" stroke={2} /> Call {business.phone}</a>
@@ -40,7 +40,7 @@ const callClass = "items-center justify-center gap-2.5 whitespace-nowrap rounded
     </div>
 
     <div class="mt-8 lg:row-start-3 lg:mt-6 short:mt-5">
-      <p class="max-w-xl text-lg/relaxed text-background/90 short:text-[1.05rem]/relaxed">
+      <p class="max-w-xl text-lg/relaxed text-background/95 short:text-[1.05rem]/relaxed">
         We side, trim and screen in homes from Mobile across the bay to Gulf Shores. Gutters and storm protection too.
       </p>
       <ul class="mt-5 flex flex-col gap-x-6 gap-y-2.5 text-[0.95rem] font-medium sm:flex-row sm:flex-wrap short:mt-4" role="list">
@@ -56,7 +56,7 @@ const callClass = "items-center justify-center gap-2.5 whitespace-nowrap rounded
           </span>
           <span>
             <span class="flex items-center gap-2 text-[0.95rem] font-semibold"><GoogleLogo class="size-4" /> {rating.toFixed(1)} <RatingStars rating={rating} starClass="size-4" /></span>
-            <span class="block text-sm text-background/85 underline-offset-4 group-hover:underline">from {total} Google reviews</span>
+            <span class="block text-sm text-background/95 underline-offset-4 group-hover:underline">from {total} Google reviews</span>
           </span>
         </a>
       </div>

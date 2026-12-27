@@ -26,7 +26,7 @@ interface Props {
 const { as: Tag = "h2", size = "section", class: className, ...rest } = Astro.props;
 
 const SIZE = {
-  display: "text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl",
+  display: "text-[2.35rem] leading-[1.02] sm:text-6xl lg:text-7xl",
   section: "text-[2.35rem] leading-[1.06] sm:text-5xl lg:text-[3.4rem]",
   card: "text-2xl leading-tight",
 }[size];
@@ -34,6 +34,6 @@ const SIZE = {
 const isH1 = Tag === "h1";
 ---
 
-<Tag class:list={["font-heading font-light tracking-tight text-balance", SIZE, className, isH1 && mainContentClass]} {...(isH1 ? mainContentAttrs : {})} {...rest}>
+<Tag class:list={["font-heading font-medium tracking-tight text-balance", SIZE, className, isH1 && mainContentClass]} {...(isH1 ? mainContentAttrs : {})} {...rest}>
   <slot />
 </Tag>

@@ -11,7 +11,7 @@ const errorClass = "mt-1 text-sm font-medium text-accent-foreground empty:hidden
 
 <div data-contact data-quote-root id="contact" class="scroll-mt-28 rounded-2xl bg-card p-6 text-foreground shadow-2xl sm:p-8">
   <form data-contact-form novalidate aria-labelledby="contact-title">
-    <h3 id="contact-title" class="text-[1.75rem] font-light leading-tight tracking-tight">Leave a number, <span class="whitespace-nowrap italic text-accent-foreground">we’ll call you.</span></h3>
+    <h3 id="contact-title" class="text-[1.75rem] font-medium leading-tight tracking-tight">Leave a number, <span class="whitespace-nowrap italic text-accent-foreground">we’ll call you.</span></h3>
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <div>
         <label for="contact-name" class="text-sm font-semibold">Name</label>
@@ -40,7 +40,7 @@ const errorClass = "mt-1 text-sm font-medium text-accent-foreground empty:hidden
   </form>
   <div data-contact-thanks hidden class="py-8 text-center">
     <span class="mx-auto grid size-14 place-items-center rounded-xl bg-primary text-accent"><Icon name="tick" class="size-7" stroke={2} /></span>
-    <h3 tabindex="-1" class="mt-5 text-3xl font-light outline-none">Got it. <span class="italic text-accent-foreground">Thank you.</span></h3>
+    <h3 tabindex="-1" class="mt-5 text-3xl font-medium outline-none">Got it. <span class="italic text-accent-foreground">Thank you.</span></h3>
     <p class="mx-auto mt-3 max-w-xs text-base/relaxed text-muted-foreground">Someone from {business.name} will call you back. Need us sooner?</p>
     <a href={phoneHref} class="mt-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent px-6 py-3.5 font-semibold text-foreground transition-colors hover:bg-accent/90"><Icon name="phone" class="size-5" stroke={2} /> Call {business.phone}</a>
   </div>

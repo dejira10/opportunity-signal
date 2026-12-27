@@ -25,7 +25,7 @@ const [first, second] = photos.why;
         <img src={second.src} alt={second.alt} width={second.width} height={second.height} loading="lazy" class="aspect-[3/4] w-full rounded-2xl object-cover shadow-xl" />
         <div class="rounded-2xl bg-foreground p-4 text-background sm:p-5">
           <Icon name="shield" class="size-7 text-accent" stroke={1.6} />
-          <p class="mt-2 font-heading text-lg leading-snug sm:text-xl">Licensed, insured and bonded</p>
+          <p class="mt-2 font-heading text-lg font-medium leading-snug sm:text-xl">Licensed, insured and bonded</p>
         </div>
       </div>
     </div>
@@ -41,14 +41,14 @@ const [first, second] = photos.why;
         {numbers.map((item, i) => (
           <div class:list={["flex flex-col-reverse justify-end px-4 py-5 text-center", i % 2 === 1 && "border-l border-border", i > 1 && "border-t border-border sm:border-t-0", i === 2 && "sm:border-l"]}>
             <dt class="mt-1.5 text-sm leading-snug text-muted-foreground">{item.label}</dt>
-            <dd class="font-heading text-4xl font-light tabular-nums text-foreground" data-count={item.count ? item.value : undefined}>{item.value}</dd>
+            <dd class="font-heading text-4xl font-medium tabular-nums text-foreground" data-count={item.count ? item.value : undefined}>{item.value}</dd>
           </div>
         ))}
       </dl>
 
       {quote && (
         <figure class="mt-8 border-l-2 border-accent pl-5" {...reveal({ delay: 250 })}>
-          <blockquote class="font-heading text-2xl font-light italic leading-snug text-foreground">“{quote.text}”</blockquote>
+          <blockquote class="font-heading text-2xl font-normal italic leading-snug text-foreground">“{quote.text}”</blockquote>
           <figcaption class="mt-2 text-sm font-medium text-muted-foreground">{quote.name}, Google review</figcaption>
         </figure>
       )}

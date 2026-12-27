@@ -21,7 +21,7 @@ import { reveal, stagger } from "@/lib/reveal";
       {business.areaGroups.map((group, i) => (
         <li class="rounded-2xl bg-foreground/70 p-6 ring-1 ring-background/25 backdrop-blur-md sm:p-7" {...stagger(i)}>
           <Icon name={group.icon} class="size-7 text-accent" stroke={1.5} />
-          <h3 class="mt-4 text-2xl font-normal leading-tight">{group.name}</h3>
+          <h3 class="mt-4 text-2xl font-medium leading-tight">{group.name}</h3>
           <ul class="mt-4 flex flex-wrap gap-2" role="list">
             {group.towns.map((town) => (
               <li>
