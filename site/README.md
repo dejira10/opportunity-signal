@@ -1,8 +1,8 @@
 # Elkins Construction Co
 
-One page spec site for Elkins Construction Co in Mobile, AL, in the Coastal
+Spec site for Elkins Construction Co in Mobile, AL, in the Coastal
 Serif style, started from the Clean Modern template. HeySegment site
-E6WASVZG4WB9. Home, Privacy, Terms and 404 only.
+E6WASVZG4WB9. Home, Cost, Privacy, Terms and 404 only.
 
 - `src/data/business.ts` holds every fact and most of the copy.
 - `src/data/photos.ts` holds every picture. The first four are AI made scenery,
