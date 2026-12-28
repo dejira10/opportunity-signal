@@ -9,7 +9,7 @@ Make links at `/make-link`: paste the preview address, type the business name, c
 
 ## What to change, and where
 
-Everything is in `src/data/sales.ts`: brand, price, monthly price, what is included, steps, questions, and the sample websites (`trades`).
+Everything is in `src/data/sales.ts`: brand, price, monthly price, what is included, steps, questions, and the sample websites (`trades`, and `sampleSite` in the "See it before you buy" card).
 
 - `paymentLink`: a Stripe Payment Link. The site id is added as `client_reference_id`, so each payment says which website it is for.
 - `bookingLink`: a Calendly or other booking link. The site id is added as `utm_content`.
@@ -19,6 +19,7 @@ While a link is empty, its button says it is not connected yet.
 
 ## Good to know
 
+- When someone types the address of a business in `prebuilt` (`src/data/sales.ts`), the form saves the request and opens the site already built for it. HeySegment does not know a business's current web address, so each one is added there by hand.
 - Only preview sites on `previewHost` can be shown, so nobody can use the page to frame another website.
 - With a link, the top of the page and the "See it before you buy" card both show that business's own homepage. On a phone the top one shows its phone layout.
 - Without a link, the page shows four sample trades. Their pictures are AI made photos inside made up websites, and the page says so.

@@ -27,6 +27,16 @@ export const sales = {
   previewHost: "routemysite.com",
 };
 
+/** The sample in "See it before you buy" when the page is opened without a business's link: a picture of a real site, and its address. */
+export const sampleSite = { url: "https://ed2jd1gmkbyg.routemysite.com/", image: asset("V1QCRNY2KQHB.webp"), name: "pool removal in Mobile, AL" };
+
+/**
+ * Websites already built, by the business's current web address. When someone types that address into
+ * "Show me my homepage", the page opens their finished one. Add a line for each new one, then push.
+ * The list itself is never on the page (see src/pages/ready).
+ */
+export const prebuilt = [{ website: "westknoxwindowsandsiding.com", site: "0jqc9c6m0bs6", name: "West Knox Windows and Siding" }];
+
 /**
  * The sample websites, shown when the page is opened without a business's link. The first is the one it
  * opens on. `job` and `detail` are what that customer tapped, for the sample email.

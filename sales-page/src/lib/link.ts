@@ -16,6 +16,15 @@ export const siteIdOf = (value: string): string | null => {
   }
 };
 
+/** "https://www.Acme.com/about" and "acme.com" are the same website. */
+export const domainOf = (value: string): string => value.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[/?#:].*$/, "").replace(/^www\./, "").replace(/\.$/, "");
+
+/** The name of the file that says which site was built for a web address: its fingerprint, so the address can't be read from it. */
+export const readyKey = async (domain: string): Promise<string> => {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ready:${domain}`));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
 export const previewUrl = (id: string): string => `https://site-${id}.${sales.previewHost}/`;
 
 export const cleanName = (value: string): string => value.replace(/\s+/g, " ").trim().slice(0, 70);

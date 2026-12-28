@@ -7,7 +7,7 @@
  */
 import Layout from "@/layouts/Layout.astro";
 import Demo from "@/components/Demo.astro";
-import { included, jobValues, monthlyItems, places, questions, sales, trades, visit } from "@/data/sales";
+import { included, jobValues, monthlyItems, places, questions, sales, sampleSite, trades, visit } from "@/data/sales";
 const gutter = "px-[max(5vw,1.125rem)]";
 const band = `py-[clamp(3.25rem,7vw,6rem)] ${gutter}`;
 const inner = "mx-auto max-w-[77.5rem]";
@@ -124,7 +124,10 @@ const jobs = Math.ceil(cost / startValue);
               <iframe data-frame loading="lazy" title="Your new homepage" tabindex="-1" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-card" sandbox="allow-scripts allow-same-origin"></iframe>
               <a href="/" data-site-link target="_blank" rel="noopener" class="absolute inset-0" aria-label="Open your new homepage"></a>
             </div>
-            <img data-when="nosite" src={trades[1].after} alt="Sample homepage for a lawn care company" width="1440" height="960" loading="lazy" class="w-full rounded ring-1 ring-foreground/20" />
+            <a data-when="nosite" href={sampleSite.url} target="_blank" rel="noopener" class="group block">
+              <img src={sampleSite.image} alt="" width="1440" height="960" loading="lazy" class="w-full rounded ring-1 ring-foreground/20" />
+              <span class="mt-2.5 block text-[0.9375rem] font-semibold underline underline-offset-4 group-hover:no-underline">Open this sample website, {sampleSite.name}</span>
+            </a>
             <a href="/" data-site-link data-when="site" target="_blank" rel="noopener" class:list={[orange, "mt-auto"]}>See your new homepage, free</a>
             <a href="#preview" data-when="nosite" class:list={[orange, "mt-auto"]}>See your new homepage, free</a>
           </div>
@@ -192,7 +195,7 @@ const jobs = Math.ceil(cost / startValue);
       <div data-when="nosite" class:list={[two, "items-center"]}>
         <div>
           <h2 class={h2}>See your new homepage before you pay</h2>
-          <p class="mt-4.5 text-[1.1875rem] leading-relaxed text-background/85">Send us your current website. We'll make your new homepage with your logo, colors and services, then email you a before and after within 5 business days. We make up to 10 a week, in the order they come in.</p>
+          <p class="mt-4.5 text-[1.1875rem] leading-relaxed text-background/85">Send us your current website. We'll make your new homepage with your logo, colors and services, then email you a before and after within 5 business days. If yours is already built, it opens right away. We make up to 10 a week, in the order they come in.</p>
         </div>
         <div class="paper rounded-xl bg-card p-6 text-card-foreground">
           <form data-ask novalidate class="grid gap-4">
