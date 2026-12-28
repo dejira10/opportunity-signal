@@ -26,6 +26,7 @@ While a link is empty, its button says it is not connected yet.
 - The preview is live: push a change to a business's site and its sales link shows it.
 - Forms inside the preview are real and save entries to that site.
 - Opened without a link, the page asks for a website and an email instead of showing a preview. Those requests save as `previewRequest` entries on this site. Each one is emailed to the agency (`heysegment sites submissions email recipients list previewRequest`).
+- That email's design is `emails/request.ts`. It says when a site in `prebuilt` is already finished, so after changing the design or that list, run `bun run email`, then `heysegment sites submissions email template push previewRequest`.
 
 ```bash
 bun install
