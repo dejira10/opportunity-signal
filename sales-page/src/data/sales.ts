@@ -33,9 +33,10 @@ export const sampleSite = { url: "https://ed2jd1gmkbyg.routemysite.com/", image:
 /**
  * Websites already built, by the business's current web address. When someone types that address into
  * "Show me my homepage", the page opens their finished one. Add a line for each new one, then push.
- * The list itself is never on the page (see src/pages/ready). `picture` is the new homepage as a JPEG, shown in the email that sends it.
+ * The list itself is never on the page (see src/pages/ready). `before` and `after` are pictures of the website they have now and
+ * the new one, as 1280 by 853 JPEGs: their link and their email show both. Leave both out and the link shows the new one live.
  */
-export const prebuilt = [{ website: "westknoxwindowsandsiding.com", site: "0jqc9c6m0bs6", name: "West Knox Windows and Siding", picture: asset("376H28T5065M.jpg") }];
+export const prebuilt: { website: string; site: string; name: string; before?: string; after?: string }[] = [{ website: "westknoxwindowsandsiding.com", site: "0jqc9c6m0bs6", name: "West Knox Windows and Siding", before: asset("J8YN3VEGVC4X.jpg"), after: asset("ZQA1D1V64MV2.jpg") }];
 
 /**
  * The sample websites, shown when the page is opened without a business's link. The first is the one it

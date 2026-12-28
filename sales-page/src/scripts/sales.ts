@@ -1,6 +1,6 @@
 /** Fills the sales page in from its link, and sends the pay and book buttons on. */
 import { sales } from "@/data/sales";
-import { cleanName, previewUrl, siteIdOf } from "@/lib/link";
+import { cleanName, findReady, previewUrl, siteIdOf } from "@/lib/link";
 
 const params = new URLSearchParams(location.search);
 const site = siteIdOf(params.get("site") ?? "");
@@ -22,20 +22,33 @@ if (site && name) {
 }
 
 /* Their homepage, live: a picture of it at 1280 wide, scaled to its box. The "phone" box shows the
-   phone layout instead when it is itself phone sized. Every link to it opens it full size. */
+   phone layout instead when it is itself phone sized. Every link to it opens it full size.
+   At the top, a before and after takes its place when there is a picture of the website they have now. */
+const compare = async (id: string): Promise<void> => {
+  const real = find<HTMLTemplateElement>("[data-real]");
+  const found = await findReady(id);
+  if (!real || !found?.before || !found.after) return;
+  const slider = real.content.cloneNode(true) as DocumentFragment;
+  for (const image of slider.querySelectorAll<HTMLImageElement>("[data-side]")) image.src = (image.dataset.side === "before" ? found.before : found.after) ?? "";
+  find("[data-stage=phone]")?.replaceWith(slider);
+  find("[data-real-note]")?.removeAttribute("hidden");
+  find("[data-live-note]")?.setAttribute("hidden", "");
+};
 if (site) {
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-site-link]")) link.href = previewUrl(site);
-  for (const stage of document.querySelectorAll<HTMLElement>("[data-stage]")) {
-    const frame = stage.querySelector<HTMLIFrameElement>("[data-frame]");
-    if (!frame) continue;
-    new ResizeObserver(() => {
-      const { clientWidth: w, clientHeight: h } = stage;
-      const wide = stage.dataset.stage === "phone" && w < 520 ? 390 : 1280;
-      const scale = w / wide;
-      Object.assign(frame.style, { width: `${wide}px`, height: `${h / scale}px`, transform: `scale(${scale})` });
-    }).observe(stage);
-    frame.src = previewUrl(site);
-  }
+  void compare(site).then(() => {
+    for (const stage of document.querySelectorAll<HTMLElement>("[data-stage]")) {
+      const frame = stage.querySelector<HTMLIFrameElement>("[data-frame]");
+      if (!frame) continue;
+      new ResizeObserver(() => {
+        const { clientWidth: w, clientHeight: h } = stage;
+        const wide = stage.dataset.stage === "phone" && w < 520 ? 390 : 1280;
+        const scale = w / wide;
+        Object.assign(frame.style, { width: `${wide}px`, height: `${h / scale}px`, transform: `scale(${scale})` });
+      }).observe(stage);
+      frame.src = previewUrl(site);
+    }
+  });
 }
 
 /* Pay and book. The site's id goes along, so a payment or a booking says which website it is for. */

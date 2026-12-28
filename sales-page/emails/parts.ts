@@ -31,6 +31,8 @@ export const link = (href: string, label: string): string => `<a href="${href}" 
 
 export const button = (href: string, label: string, main = true): string => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;"><tr><td align="center" bgcolor="${main ? ORANGE : "#ffffff"}" style="border-radius:8px;border:2px solid ${main ? ORANGE : INK};"><a href="${href}" style="display:block;padding:14px 18px;${FONT}font-size:16px;line-height:1.3;font-weight:700;color:${INK};text-decoration:none;">${label}</a></td></tr></table>`;
 
+export const label = (content: string): string => `<p style="margin:0 0 8px;${FONT}font-size:16px;line-height:1.4;font-weight:700;color:${INK};">${content}</p>`;
+
 /** A picture 544 wide that opens `href`. */
 export const picture = (href: string, src: string, alt: string): string => `<a href="${href}" style="display:block;margin:0 0 20px;text-decoration:none;"><img src="${src}" width="544" alt="${alt}" style="display:block;box-sizing:border-box;width:100%;max-width:544px;height:auto;border:2px solid ${LINE};border-radius:8px;${FONT}font-size:16px;color:${LINK};"></a>`;
 

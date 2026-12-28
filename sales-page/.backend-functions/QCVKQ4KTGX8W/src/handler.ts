@@ -6,7 +6,7 @@ const FROM = `GetRanked Marketing <team@${DOMAIN}>`
 const REPLY_TO = "team@getrankedmarketing.com"
 
 type Email = { subject: string; html: string; text: string }
-type Ready = { site: string; name: string; picture?: string }
+type Ready = { site: string; name: string; before?: string; after?: string }
 
 const escape = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
@@ -37,7 +37,7 @@ export default async function handler(input: Input, env: Env): Promise<Output> {
   const domain = domainOf(input.website)
   const ready = await findReady(domain)
   const email = ready
-    ? fill(ready.picture ? emails.ready : emails.readyPlain, { NAME: ready.name, OFFER: `${origin}/?${new URLSearchParams({ site: ready.site, name: ready.name })}`, PICTURE: ready.picture ?? "" })
+    ? fill(ready.before && ready.after ? emails.ready : emails.readyPlain, { NAME: ready.name, OFFER: `${origin}/?${new URLSearchParams({ site: ready.site, name: ready.name })}`, BEFORE: ready.before ?? "", AFTER: ready.after ?? "" })
     : fill(emails.received, { THEIRS: theirs(domain) })
 
   const response = await fetch(`https://api.mailgun.net/v3/${DOMAIN}/messages`, {

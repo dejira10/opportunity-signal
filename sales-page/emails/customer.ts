@@ -1,14 +1,14 @@
 /** The emails a business gets after asking for its homepage: its finished one, or that we are making it. */
 import { sales } from "@/data/sales";
-import { ORIGIN, box, button, heading, html, page, picture, row, rows, small, text } from "./parts";
+import { ORIGIN, box, button, heading, html, label, page, picture, row, rows, small, text } from "./parts";
 
 export type Email = { subject: string; html: string; text: string };
 
 const UNDER = `${sales.brand}<br>You're getting this because this email address was entered on our website to see a new homepage. If that wasn't you, you can ignore it.`;
 const UNDER_TEXT = `${sales.brand}\nYou're getting this because this email address was entered on our website to see a new homepage. If that wasn't you, you can ignore it.`;
 
-/** `offer` is the sales link that opens on their before and after; `image` is a picture of the new homepage. */
-export const readyEmail = ({ name, offer, image }: { name: string; offer: string; image?: string }): Email => ({
+/** `offer` is the sales link that opens on their before and after; `before` and `after` are pictures of the website they have now and the new one. */
+export const readyEmail = ({ name, offer, before, after }: { name: string; offer: string; before?: string; after?: string }): Email => ({
   subject: "Your new homepage is ready",
   html: page({
     title: "Your new homepage is ready",
@@ -16,9 +16,9 @@ export const readyEmail = ({ name, offer, image }: { name: string; offer: string
     content: [
       heading("Your new homepage is ready"),
       text(`You asked to see a new homepage for ${html(name)}. Here it is, with your logo, colors and services.`),
-      image ? picture(html(offer), image, `The new homepage for ${html(name)}`) : "",
+      before && after ? label("Before") + picture(html(offer), before, "The website you have now") + label("After") + picture(html(offer), after, `The new homepage for ${html(name)}`) : "",
       button(html(offer), "See your new homepage"),
-      text("You can click through it and compare it with the one you have now."),
+      text("You can click through the new one and try everything."),
       box("<strong>Your current website hasn't changed.</strong> This is a preview for you to look at."),
       small("Have a question or want something changed? Just reply to this email."),
     ].join("\n"),

@@ -1,7 +1,8 @@
 ---
 /**
  * Demo — the browser window at the top of the page.
- * From a business's link: their own new homepage, live (its phone layout on a phone).
+ * From a business's link: the website they have now and their new one, or only the new one, live, when there is
+ * no picture of the old one (its phone layout on a phone).
  * Without one: sample websites, old and new. Drag to compare, pick a trade.
  */
 import { trades } from "@/data/sales";
@@ -14,11 +15,19 @@ const first = trades[0];
     <span class="ml-2 flex-1 truncate rounded-full bg-card px-3.5 py-[3px]"><span data-when="nosite">yourcompany.com</span><span data-when="site" data-name>Your new homepage</span></span>
   </div>
   <div data-when="site">
+    <template data-real>
+      <div class="compare" style="--start:50%" data-compare>
+        <img data-side="after" alt="Your new homepage" width="1280" height="853" />
+        <img data-side="before" class="old" alt="The website you have now" width="1280" height="853" />
+        <b class="left-3">Before</b><b class="right-3">After</b><i></i>
+        <input data-slide type="range" min="0" max="100" value="50" aria-label="Slide between the website you have now and your new one" />
+      </div>
+    </template>
     <div data-stage="phone" class="relative aspect-[4/5] overflow-hidden bg-muted sm:aspect-[3/2]">
       <iframe data-frame title="Your new homepage, at the top of this page" tabindex="-1" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-card" sandbox="allow-scripts allow-same-origin"></iframe>
       <a href="/" data-site-link target="_blank" rel="noopener" class="absolute inset-0" aria-label="Open your new homepage full size"></a>
     </div>
-    <p class="px-4 py-3.5 text-sm text-muted-foreground max-sm:px-3">This is the real homepage we built for you. Open it to try everything.</p>
+    <p class="px-4 py-3.5 text-sm text-muted-foreground max-sm:px-3"><span data-real-note hidden>Drag the slider to compare your website now with the new one.</span><span data-live-note>This is the real homepage we built for you.</span> <a href="/" data-site-link target="_blank" rel="noopener" class="font-semibold text-ring underline">Open your new homepage</a> to try everything.</p>
   </div>
   <div data-when="nosite">
     <div class="compare" data-compare>
@@ -47,9 +56,9 @@ const first = trades[0];
 <style>
   .compare { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--color-border); touch-action: pan-y; }
   .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .compare .old { clip-path: inset(0 calc(100% - var(--x, 36%)) 0 0); }
+  .compare .old { clip-path: inset(0 calc(100% - var(--x, var(--start, 36%))) 0 0); }
   .compare b { position: absolute; bottom: 12px; padding: 4px 10px; border-radius: 3px; background: var(--color-foreground); color: var(--color-background); font-size: 14px; pointer-events: none; }
-  .compare i { position: absolute; top: 0; bottom: 0; left: var(--x, 36%); width: 4px; margin-left: -2px; background: var(--color-accent); pointer-events: none; }
+  .compare i { position: absolute; top: 0; bottom: 0; left: var(--x, var(--start, 36%)); width: 4px; margin-left: -2px; background: var(--color-accent); pointer-events: none; }
   .compare i::after { content: "\2039\2009\203a"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 46px; height: 46px; margin: -23px; padding-bottom: 5px; border-radius: 50%; background: var(--color-accent); color: var(--color-foreground); font: 800 26px/1 var(--font-heading); }
   .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
   .compare:has(input:focus-visible) { outline: 3px solid var(--color-ring); outline-offset: -3px; }

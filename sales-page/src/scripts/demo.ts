@@ -1,8 +1,9 @@
 /** The sample websites: the before and after slider, and the trade choices, which also fill in the sample email. */
 const all = <T extends HTMLElement>(selector: string) => document.querySelectorAll<T>(selector);
-const compare = document.querySelector<HTMLElement>("[data-compare]");
-const slide = document.querySelector<HTMLInputElement>("[data-slide]");
-slide?.addEventListener("input", () => compare?.style.setProperty("--x", `${slide.value}%`));
+/* On the document, because a business's own slider is added later (sales.ts). */
+document.addEventListener("input", ({ target }) => {
+  if (target instanceof HTMLInputElement && target.matches("[data-slide]")) target.closest<HTMLElement>("[data-compare]")?.style.setProperty("--x", `${target.value}%`);
+});
 
 document.querySelector("[data-trades]")?.addEventListener("change", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;

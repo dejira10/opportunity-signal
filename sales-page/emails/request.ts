@@ -59,6 +59,6 @@ writeFileSync(new URL("previewRequest.liquid", folder), email);
 writeFileSync(new URL("previewRequest.subject.liquid", folder), subject);
 /** The function that emails the business can't import from the site, so it gets the finished HTML with marks to fill in. */
 const marks = { name: "%NAME%", offer: "%OFFER%" };
-const mails = { ready: readyEmail({ ...marks, image: "%PICTURE%" }), readyPlain: readyEmail(marks), received: receivedEmail({ theirs: "%THEIRS%" }) };
+const mails = { ready: readyEmail({ ...marks, before: "%BEFORE%", after: "%AFTER%" }), readyPlain: readyEmail(marks), received: receivedEmail({ theirs: "%THEIRS%" }) };
 writeFileSync(new URL("../.backend-functions/QCVKQ4KTGX8W/src/emails.ts", import.meta.url), `// Written by \`bun run email\` from emails/customer.ts. Do not edit.\nexport const origin = ${JSON.stringify(ORIGIN)}\nexport const emails = ${JSON.stringify(mails, null, 2)}\n`);
 console.log(`Wrote the email. Sites it knows are finished: ${prebuilt.length}.`);

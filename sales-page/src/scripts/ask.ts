@@ -1,18 +1,12 @@
 /** "Show me my homepage": saves the request as a previewRequest entry, emails them, then opens their site if it is already built. */
 import { emailHomepage, previewRequest } from "@/heysegment/client";
-import { cleanName, domainOf, readyKey, salesLink, siteIdOf } from "@/lib/link";
+import { cleanName, domainOf, findReady, salesLink, siteIdOf } from "@/lib/link";
 
 /** The sales link of the site already built for this web address, or null. */
 const readyLink = async (website: string): Promise<string | null> => {
-  try {
-    const response = await fetch(`/ready/${await readyKey(domainOf(website))}.json`);
-    if (!response.ok) return null;
-    const found: { site?: string; name?: string } = await response.json();
-    const site = siteIdOf(found.site ?? "");
-    return site ? salesLink(location.origin, site, cleanName(found.name ?? "")) : null;
-  } catch {
-    return null;
-  }
+  const found = await findReady(domainOf(website));
+  const site = siteIdOf(found?.site ?? "");
+  return site ? salesLink(location.origin, site, cleanName(found?.name ?? "")) : null;
 };
 
 const form = document.querySelector<HTMLFormElement>("[data-ask]");
