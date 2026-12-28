@@ -19,5 +19,7 @@ export const output = /* @__PURE__ */ hs.object({
 export type Input = typeof input.type
 export type Output = typeof output.type
 
-/** The environment variables the handler is given. This function is given none. */
-export interface Env {}
+/** The environment variables the handler is given: the site's secrets this function uses, each a string. */
+export interface Env {
+  readonly MAILGUN_SENDING_KEY: string
+}
