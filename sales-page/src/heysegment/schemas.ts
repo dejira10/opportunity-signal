@@ -8,3 +8,18 @@ export const previewRequestSchema = /* @__PURE__ */ hs.object({
     email: /* @__PURE__ */ hs.email({ label: "Email" }),
   },
 })
+
+/** What `emailHomepage` takes. */
+export const emailHomepageInput = /* @__PURE__ */ hs.object({
+  fields: {
+    website: /* @__PURE__ */ hs.text({ label: "Current website", min: 3, max: 300 }),
+    email: /* @__PURE__ */ hs.email({ label: "Email" }),
+  },
+})
+
+/** What `emailHomepage` answers. */
+export const emailHomepageOutput = /* @__PURE__ */ hs.object({
+  fields: {
+    sent: /* @__PURE__ */ hs.boolean({ label: "Whether Mailgun took the email" }),
+  },
+})

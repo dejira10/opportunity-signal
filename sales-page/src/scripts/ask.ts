@@ -1,5 +1,5 @@
-/** "Show me my homepage": saves the request as a previewRequest entry, then opens their site if it is already built. */
-import { previewRequest } from "@/heysegment/client";
+/** "Show me my homepage": saves the request as a previewRequest entry, emails them, then opens their site if it is already built. */
+import { emailHomepage, previewRequest } from "@/heysegment/client";
 import { cleanName, domainOf, readyKey, salesLink, siteIdOf } from "@/lib/link";
 
 /** The sales link of the site already built for this web address, or null. */
@@ -37,6 +37,8 @@ if (form && error && thanks) {
     say("");
     sending = true;
     const [result, ready] = await Promise.all([previewRequest.submit({ website, email }), readyLink(website)]);
+    // The email is extra: a slow or failed one never holds up or changes what they see here.
+    if (result.ok) await Promise.race([emailHomepage.call({ website, email }), new Promise((done) => setTimeout(done, 4000))]);
     sending = false;
     if (ready) {
       location.href = ready;

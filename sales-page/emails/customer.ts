@@ -1,5 +1,4 @@
 /** The emails a business gets after asking for its homepage: its finished one, or that we are making it. */
-import { domainOf } from "@/lib/link";
 import { sales } from "@/data/sales";
 import { ORIGIN, box, button, heading, html, page, picture, row, rows, small, text } from "./parts";
 
@@ -28,20 +27,15 @@ export const readyEmail = ({ name, offer, image }: { name: string; offer: string
   text: `Your new homepage is ready\n\nYou asked to see a new homepage for ${name}. Here it is, with your logo, colors and services:\n\n${offer}\n\nYour current website hasn't changed. This is a preview for you to look at.\n\nHave a question or want something changed? Just reply to this email.\n\n${UNDER_TEXT}\n`,
 });
 
-/** Only a real web address is repeated back: the box takes any text, and this email must not carry it on. */
-const theirs = (website: string): string => {
-  const domain = domainOf(website);
-  return domain.length <= 80 && /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(domain) ? domain : "your website";
-};
-
-export const receivedEmail = ({ website }: { website: string }): Email => ({
+/** `theirs` is their web address, or "your website". */
+export const receivedEmail = ({ theirs }: { theirs: string }): Email => ({
   subject: "We got your homepage request",
   html: page({
     title: "We got your homepage request",
     first: "Your before and after will arrive within 5 business days.",
     content: [
       heading("We got your request"),
-      text(`Thanks for sending us ${theirs(website)}. We'll use it to make your new homepage.`),
+      text(`Thanks for sending us ${theirs}. We'll use it to make your new homepage.`),
       box("<strong>Your before and after will arrive within 5 business days.</strong> If this week is full, we'll email you to let you know."),
       rows([row("First", "We look at the website you have now"), row("Next", "We make a homepage with your logo, colors and services"), row("Then", "We email you the before and after")].join("")),
       button(ORIGIN, "See sample homepages"),
@@ -49,5 +43,5 @@ export const receivedEmail = ({ website }: { website: string }): Email => ({
     ].join("\n"),
     under: UNDER,
   }),
-  text: `We got your request\n\nThanks for sending us ${theirs(website)}. We'll use it to make your new homepage.\n\nYour before and after will arrive within 5 business days. If this week is full, we'll email you to let you know.\n\nHave photos of your work or a logo you want us to use? Just reply to this email and attach them.\n\n${UNDER_TEXT}\n`,
+  text: `We got your request\n\nThanks for sending us ${theirs}. We'll use it to make your new homepage.\n\nYour before and after will arrive within 5 business days. If this week is full, we'll email you to let you know.\n\nHave photos of your work or a logo you want us to use? Just reply to this email and attach them.\n\n${UNDER_TEXT}\n`,
 });
