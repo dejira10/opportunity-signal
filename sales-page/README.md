@@ -25,7 +25,7 @@ While a link is empty, its button says it is not connected yet.
 - Without a link, the page shows four sample trades. Their pictures are AI made photos inside made up websites, and the page says so.
 - The preview is live: push a change to a business's site and its sales link shows it.
 - Forms inside the preview are real and save entries to that site.
-- Opened without a link, the page asks for a website and an email instead of showing a preview. Those requests save as `previewRequest` entries on this site. No email or text goes out about them.
+- Opened without a link, the page asks for a website and an email instead of showing a preview. Those requests save as `previewRequest` entries on this site. Each one is emailed to the agency (`heysegment sites submissions email recipients list previewRequest`).
 
 ```bash
 bun install
